@@ -1,0 +1,17 @@
+uuid: 1d713c03-5b9b-4013-8c1e-29c1b092cb16
+key: demo_check_api_health
+name: 'Demo: check app is up'
+description: Created by Claude to demo Setups
+kind: API
+lifetime: PER_RUN
+status: ACTIVE
+inputs: []
+outputs:
+  - key: APP_STATUS
+needs: []
+body:
+  steps:
+    - path: /
+      method: GET
+      extract:
+        APP_STATUS: status

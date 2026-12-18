@@ -1,0 +1,38 @@
+rows:
+  - refs:
+      created_by: '@admin.id'
+    alias: group
+    scope: SHARED
+    table: expense_groups
+    expect:
+      - name
+      - group_type
+    values:
+      name: adis-tc2428-adis-tc2428-Goa Trip
+      group_type: TRIP
+    unique_marker:
+      - name
+  - refs:
+      user_id: '@admin.id'
+      group_id: '@group.id'
+    alias: admin_membership
+    scope: SHARED
+    table: group_members
+    expect:
+      - role
+    values:
+      role: ADMIN
+    unique_marker: []
+actors:
+  - alias: admin
+    match:
+      email: ${TEST_USERNAME}
+    table: users
+  - alias: friend
+    match:
+      email: ${TEST_FRIEND_EMAIL|TEST_SECOND_USERNAME}
+    table: users
+params:
+  - key: TEST_GROUP_NAME
+    from: '@group.name'
+specVersion: 1

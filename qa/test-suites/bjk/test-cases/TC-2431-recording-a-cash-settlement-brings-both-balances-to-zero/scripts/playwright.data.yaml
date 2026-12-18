@@ -1,0 +1,91 @@
+rows:
+  - refs:
+      created_by: '@admin.id'
+    alias: group
+    scope: CASE
+    table: expense_groups
+    expect:
+      - name
+      - group_type
+      - simplify_debts
+    values:
+      name: ${TEST_GROUP_NAME}
+      group_type: TRIP
+      simplify_debts: 1
+    unique_marker:
+      - name
+  - refs:
+      user_id: '@admin.id'
+      group_id: '@group.id'
+    alias: admin_membership
+    scope: CASE
+    table: group_members
+    expect:
+      - role
+    values:
+      role: ADMIN
+    unique_marker: []
+  - refs:
+      user_id: '@friend.id'
+      group_id: '@group.id'
+    alias: friend_membership
+    scope: CASE
+    table: group_members
+    expect:
+      - role
+    values:
+      role: MEMBER
+    unique_marker: []
+  - refs:
+      paid_by: '@admin.id'
+      group_id: '@group.id'
+      created_by: '@admin.id'
+    alias: expense
+    scope: CASE
+    table: expenses
+    expect:
+      - description
+      - amount
+      - expense_date
+    values:
+      amount: '1200.00'
+      description: Opening balance expense
+      expense_date: '2026-11-04'
+    unique_marker: []
+  - refs:
+      user_id: '@admin.id'
+      expense_id: '@expense.id'
+    alias: expense_split_admin
+    scope: CASE
+    table: expense_splits
+    expect:
+      - share_amount
+    values:
+      share_amount: '600.00'
+    unique_marker: []
+  - refs:
+      user_id: '@friend.id'
+      expense_id: '@expense.id'
+    alias: expense_split_friend
+    scope: CASE
+    table: expense_splits
+    expect:
+      - share_amount
+    values:
+      share_amount: '600.00'
+    unique_marker: []
+actors:
+  - alias: admin
+    match:
+      email: ${TEST_USERNAME}
+    table: users
+  - alias: friend
+    match:
+      email: ${TEST_FRIEND_EMAIL|TEST_SECOND_USERNAME}
+    table: users
+params:
+  - key: TEST_GROUP_NAME
+    from: '@group.name'
+  - key: TEST_FRIEND_EMAIL
+    from: '@friend.email'
+specVersion: 1

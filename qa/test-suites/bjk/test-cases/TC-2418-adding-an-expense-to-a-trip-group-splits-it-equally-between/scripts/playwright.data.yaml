@@ -1,0 +1,90 @@
+rows:
+  - refs:
+      created_by: '@me.id'
+    alias: trip
+    scope: SHARED
+    table: expense_groups
+    expect:
+      - name
+      - group_type
+    values:
+      name: Goa Trip
+      group_type: TRIP
+    unique_marker:
+      - name
+  - refs:
+      user_id: '@me.id'
+      group_id: '@trip.id'
+    alias: meMember
+    scope: SHARED
+    table: group_members
+    expect:
+      - role
+    values:
+      role: ADMIN
+    unique_marker: []
+  - refs:
+      user_id: '@bob.id'
+      group_id: '@trip.id'
+    alias: bobMember
+    scope: SHARED
+    table: group_members
+    expect:
+      - role
+    values:
+      role: MEMBER
+    unique_marker: []
+  - refs:
+      paid_by: '@me.id'
+      group_id: '@trip.id'
+      created_by: '@me.id'
+    alias: dinner
+    scope: CASE
+    table: expenses
+    expect:
+      - description
+      - amount
+      - expense_date
+    values:
+      amount: '1200.00'
+      description: Beach dinner
+      expense_date: '2026-11-01'
+    unique_marker:
+      - description
+  - refs:
+      user_id: '@me.id'
+      expense_id: '@dinner.id'
+    alias: mySplit
+    scope: CASE
+    table: expense_splits
+    expect:
+      - share_amount
+    values:
+      share_amount: '600.00'
+    unique_marker: []
+  - refs:
+      user_id: '@bob.id'
+      expense_id: '@dinner.id'
+    alias: bobSplit
+    scope: CASE
+    table: expense_splits
+    expect:
+      - share_amount
+    values:
+      share_amount: '600.00'
+    unique_marker: []
+actors:
+  - alias: me
+    match:
+      email: ${TEST_USERNAME}
+    table: users
+  - alias: bob
+    match:
+      email: bob@splitwise.test
+    table: users
+params:
+  - key: TEST_GROUP_NAME
+    from: '@trip.name'
+  - key: TEST_EXPENSE_DESCRIPTION
+    from: '@dinner.description'
+specVersion: 1

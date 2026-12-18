@@ -1,0 +1,8 @@
+rows: []
+actors:
+  - alias: admin
+    match:
+      email: ${TEST_USERNAME}
+    table: users
+params: []
+specVersion: 1

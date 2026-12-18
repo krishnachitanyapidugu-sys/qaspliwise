@@ -1,0 +1,92 @@
+rows:
+  - refs:
+      created_by: '@admin.id'
+    alias: group
+    scope: SHARED
+    table: expense_groups
+    expect:
+      - name
+      - group_type
+      - simplify_debts
+    values:
+      name: Balances API INR Group
+      group_type: GROUP
+      simplify_debts: 1
+    unique_marker:
+      - name
+  - refs: {}
+    alias: member2
+    scope: SHARED
+    table: users
+    expect:
+      - email
+      - name
+      - default_currency
+    values:
+      name: Balances Member Two
+      email: balances.member2@example.com
+      default_currency: INR
+    unique_marker:
+      - email
+  - refs:
+      paid_by: '@admin.id'
+      group_id: '@group.id'
+      created_by: '@admin.id'
+    alias: expense1
+    scope: SHARED
+    table: expenses
+    expect:
+      - description
+      - amount
+      - currency
+      - category
+      - expense_date
+    values:
+      amount: 100
+      category: FOOD
+      currency: INR
+      description: Dinner
+      expense_date: '2024-01-01'
+    unique_marker: []
+  - refs:
+      user_id: '@admin.id'
+      expense_id: '@expense1.id'
+    alias: split1a
+    scope: SHARED
+    table: expense_splits
+    expect:
+      - share_amount
+    values:
+      share_amount: 50
+    unique_marker: []
+  - refs:
+      user_id: '@member2.id'
+      expense_id: '@expense1.id'
+    alias: split1b
+    scope: SHARED
+    table: expense_splits
+    expect:
+      - share_amount
+    values:
+      share_amount: 50
+    unique_marker: []
+  - refs:
+      user_id: '@member2.id'
+      group_id: '@group.id'
+    alias: membership2
+    scope: SHARED
+    table: group_members
+    expect:
+      - role
+    values:
+      role: member
+    unique_marker: []
+actors:
+  - alias: admin
+    match:
+      email: ${TEST_USERNAME}
+    table: users
+params:
+  - key: TEST_GROUP_NAME
+    from: '@group.name'
+specVersion: 1

@@ -1,0 +1,8 @@
+rows: []
+actors:
+  - alias: lockout_user
+    match:
+      email: ${TEST_LOCKOUT_USERNAME}
+    table: users
+params: []
+specVersion: 1

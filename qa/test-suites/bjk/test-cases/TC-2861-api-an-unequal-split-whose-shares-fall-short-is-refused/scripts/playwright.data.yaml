@@ -1,0 +1,59 @@
+rows:
+  - refs:
+      created_by: '@user.id'
+    alias: group
+    scope: SHARED
+    table: expense_groups
+    expect:
+      - name
+      - group_type
+      - simplify_debts
+    values:
+      name: Unequal Split Shortfall Group
+      group_type: GROUP
+      simplify_debts: 1
+    unique_marker:
+      - name
+  - refs: {}
+    alias: member2
+    scope: SHARED
+    table: users
+    expect:
+      - email
+      - name
+    values:
+      name: Unequal Split Member 2
+      email: unequal-split-member2@example.com
+    unique_marker:
+      - email
+  - refs:
+      user_id: '@user.id'
+      group_id: '@group.id'
+    alias: membership1
+    scope: SHARED
+    table: group_members
+    expect:
+      - role
+    values:
+      role: member
+    unique_marker: []
+  - refs:
+      user_id: '@member2.id'
+      group_id: '@group.id'
+    alias: membership2
+    scope: SHARED
+    table: group_members
+    expect:
+      - role
+    values:
+      role: member
+    unique_marker: []
+actors:
+  - alias: user
+    match:
+      email: ${TEST_USERNAME}
+    table: users
+params:
+  - key: TEST_GROUP_NAME
+    from: '@group.name'
+specVersion: 1

@@ -1,0 +1,51 @@
+rows:
+  - refs:
+      created_by: '@user.id'
+    alias: group
+    scope: SHARED
+    table: expense_groups
+    expect:
+      - name
+      - group_type
+      - simplify_debts
+    values:
+      name: adis-tc2428-Group
+      group_type: GROUP
+      simplify_debts: 1
+    unique_marker:
+      - name
+  - refs:
+      user_id: '@user.id'
+      group_id: '@group.id'
+    alias: group_member_user
+    scope: SHARED
+    table: group_members
+    expect:
+      - role
+    values:
+      role: member
+    unique_marker: []
+  - refs:
+      user_id: '@friend.id'
+      group_id: '@group.id'
+    alias: group_member_friend
+    scope: SHARED
+    table: group_members
+    expect:
+      - role
+    values:
+      role: member
+    unique_marker: []
+actors:
+  - alias: user
+    match:
+      email: ${TEST_USERNAME}
+    table: users
+  - alias: friend
+    match:
+      email: ${TEST_FRIEND_EMAIL}
+    table: users
+params:
+  - key: TEST_GROUP_NAME
+    from: '@group.name'
+specVersion: 1

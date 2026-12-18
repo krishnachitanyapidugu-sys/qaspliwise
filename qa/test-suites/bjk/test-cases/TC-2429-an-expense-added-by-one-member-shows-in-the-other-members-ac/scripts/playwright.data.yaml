@@ -1,0 +1,93 @@
+rows:
+  - refs:
+      created_by: '@first_user.id'
+    alias: group
+    scope: SHARED
+    table: expense_groups
+    expect:
+      - name
+      - group_type
+      - simplify_debts
+    values:
+      name: Splitwise Activity Group
+      group_type: group
+      simplify_debts: 1
+    unique_marker:
+      - name
+  - refs:
+      user_id: '@first_user.id'
+      group_id: '@group.id'
+    alias: group_member_1
+    scope: SHARED
+    table: group_members
+    expect:
+      - role
+    values:
+      role: member
+    unique_marker: []
+  - refs:
+      user_id: '@second_user.id'
+      group_id: '@group.id'
+    alias: group_member_2
+    scope: SHARED
+    table: group_members
+    expect:
+      - role
+    values:
+      role: member
+    unique_marker: []
+  - refs:
+      paid_by: '@first_user.id'
+      group_id: '@group.id'
+      created_by: '@first_user.id'
+    alias: expense
+    scope: CASE
+    table: expenses
+    expect:
+      - description
+      - amount
+      - currency
+      - category
+      - expense_date
+    values:
+      amount: '300.00'
+      category: food
+      currency: USD
+      description: Snacks
+      expense_date: '2026-11-19'
+    unique_marker: []
+  - refs:
+      user_id: '@first_user.id'
+      expense_id: '@expense.id'
+    alias: split_1
+    scope: CASE
+    table: expense_splits
+    expect:
+      - share_amount
+    values:
+      share_amount: '150.00'
+    unique_marker: []
+  - refs:
+      user_id: '@second_user.id'
+      expense_id: '@expense.id'
+    alias: split_2
+    scope: CASE
+    table: expense_splits
+    expect:
+      - share_amount
+    values:
+      share_amount: '150.00'
+    unique_marker: []
+actors:
+  - alias: first_user
+    match:
+      email: ${TEST_USERNAME}
+    table: users
+  - alias: second_user
+    match:
+      email: ${TEST_SECOND_USERNAME}
+    table: users
+params:
+  - key: TEST_GROUP_NAME
+    from: '@group.name'
+specVersion: 1

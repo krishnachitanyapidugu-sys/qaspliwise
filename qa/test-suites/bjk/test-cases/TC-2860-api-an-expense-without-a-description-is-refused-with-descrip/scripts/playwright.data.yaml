@@ -1,0 +1,36 @@
+rows:
+  - refs:
+      created_by: '@admin.id'
+    alias: group
+    scope: SHARED
+    table: expense_groups
+    expect:
+      - name
+      - group_type
+      - simplify_debts
+    values:
+      name: Expense Validation Group
+      group_type: group
+      simplify_debts: 1
+    unique_marker:
+      - name
+  - refs:
+      user_id: '@admin.id'
+      group_id: '@group.id'
+    alias: membership
+    scope: SHARED
+    table: group_members
+    expect:
+      - role
+    values:
+      role: member
+    unique_marker: []
+actors:
+  - alias: admin
+    match:
+      email: ${TEST_USERNAME}
+    table: users
+params:
+  - key: TEST_GROUP_NAME
+    from: '@group.name'
+specVersion: 1
