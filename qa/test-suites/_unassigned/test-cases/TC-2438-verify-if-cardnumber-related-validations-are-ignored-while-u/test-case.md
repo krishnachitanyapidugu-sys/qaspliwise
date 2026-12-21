@@ -18,6 +18,14 @@ requirements:
     title: 'Imported Req: MY-Offer Message & Push Notification'
   - id: '358'
     title: Imported Test Cases
+script_status: draft
+script_framework: playwright-python
+script_updated_at: '2026-12-21T07:47:59.286Z'
+last_run:
+  status: not_run
+  environment: null
+  at: null
+  error: null
 ---
 ## Description
 

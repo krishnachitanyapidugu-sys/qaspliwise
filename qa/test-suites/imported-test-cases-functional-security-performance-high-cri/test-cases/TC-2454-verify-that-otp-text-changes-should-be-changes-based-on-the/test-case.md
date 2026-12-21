@@ -20,6 +20,16 @@ requirements:
     title: 'Imported Req: MY-OTP screen'
   - id: '358'
     title: Imported Test Cases
+script_status: awaiting_review
+script_framework: playwright-python
+script_updated_at: '2026-12-21T07:47:58.566Z'
+last_run:
+  status: blocked
+  environment: development
+  at: '2026-12-21T07:48:05.333Z'
+  error: >-
+    Splitwise Dev's site could not be reached — check its address, and that it
+    is up.
 ---
 ## Description
 
