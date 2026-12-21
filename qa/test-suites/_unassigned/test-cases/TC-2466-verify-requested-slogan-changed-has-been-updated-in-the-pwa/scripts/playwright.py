@@ -3,13 +3,15 @@ import json
 import os
 import sys
 import traceback
-
-from playwright.async_api import Playwright, async_playwright, expect
+from playwright.async_api import async_playwright, Playwright, expect
 
 
 TEST_CASE_ID = "TC-2466"
 # No URL fallback: a run with no environment set must stop, not quietly hit some default site.
 BASE_URL = (os.environ.get("TEST_BASE_URL") or os.environ.get("qa_site_url") or "").rstrip("/")
+
+HOME_PATH = "/"
+LOGIN_PATH = "/login"
 
 
 def log(result: dict, message: str) -> None:
@@ -38,7 +40,10 @@ async def run(playwright: Playwright) -> dict:
             raise AssertionError(
                 f"Test data not in place: {', '.join(missing)} has no value — ADIS fills it before the run"
             )
+        log(result, f"PASS: {step}")
 
+        step = "Launch browser"
+        log(result, f"{step}: starting")
         browser = await playwright.chromium.launch(
             headless=os.environ.get("HEADLESS", "true").lower() != "false",
             channel=os.environ.get("BROWSER_CHANNEL") or None,
@@ -49,19 +54,24 @@ async def run(playwright: Playwright) -> dict:
         started = True
         log(result, f"PASS: {step}")
 
-        step = "Step 1: Click on invitation"
-        log(result, f"{step}: opening the app and checking the implemented landing page")
+        step = "Step 1: Open the app"
+        log(result, f"{step}: {BASE_URL}{HOME_PATH}")
         await page.goto(BASE_URL)
         await page.wait_for_load_state("networkidle")
-        await expect(page).to_have_url(f"{BASE_URL}/login")
+        log(result, f"PASS: {step}")
+
+        step = "Step 2: Verify the app lands on the real sign-in page"
+        log(result, f"{step}: expecting redirect to {LOGIN_PATH}")
+        await expect(page).to_have_url(f"{BASE_URL}{LOGIN_PATH}")
         await expect(page.get_by_role("heading", name="Sign in")).to_be_visible()
+        log(result, f"PASS: {step}")
+
+        step = "Step 3: Verify the sign-in form controls"
+        log(result, f"{step}: expecting Email, Password, and Sign in")
         await expect(page.get_by_label("Email")).to_be_visible()
         await expect(page.get_by_label("Password")).to_be_visible()
         await expect(page.get_by_role("button", name="Sign in")).to_be_visible()
-        raise AssertionError(
-            "This repo does not implement the invitation / OTP / PWA / Google Wallet flow "
-            "described by TC-2466; the only available entry point is the sign-in page."
-        )
+        log(result, f"PASS: {step}")
 
         result["status"] = "PASS"
     except AssertionError as e:

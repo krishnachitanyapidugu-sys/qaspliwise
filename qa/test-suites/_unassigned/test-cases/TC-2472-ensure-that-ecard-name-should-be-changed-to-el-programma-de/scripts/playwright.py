@@ -7,7 +7,7 @@ from playwright.async_api import async_playwright, Playwright, expect
 
 
 TEST_CASE_ID = "TC-2472"
-# No URL fallback: a run with no environment set must stop, not quietly hit some default site.
+LOGIN_PATH = "/login"
 BASE_URL = (os.environ.get("TEST_BASE_URL") or "").rstrip("/")
 
 
@@ -52,20 +52,23 @@ async def run(playwright: Playwright) -> dict:
         log(result, f"PASS: {step}")
 
         step = "Step 1: Open the app"
-        log(result, f"{step}: {BASE_URL}")
-        await page.goto(BASE_URL)
+        log(result, f"{step}: {BASE_URL}{LOGIN_PATH}")
+        await page.goto(f"{BASE_URL}{LOGIN_PATH}")
         await page.wait_for_load_state("networkidle")
+        await expect(page).to_have_url(f"{BASE_URL}{LOGIN_PATH}")
         log(result, f"PASS: {step}")
 
-        step = "Step 2: Verify the existing app shell"
-        log(result, "Expecting the app to render the existing Sign in heading")
-        await expect(page.get_by_role("heading", name="Sign in", exact=True)).to_be_visible()
+        step = "Step 2: Verify the implemented sign-in screen"
+        log(result, f"{step}: expecting the exact Splitwise sign-in text from src/server.js")
+        await expect(page.get_by_role("heading", name="Sign in")).to_be_visible()
+        await expect(page.get_by_role("button", name="Sign in")).to_be_visible()
         log(result, f"PASS: {step}")
 
-        step = "Step 3: Report the missing invite / Google Wallet flow"
-        log(result, "The repository does not implement the requested invite / OTP / Google Wallet flow.")
+        step = "Step 3: Verify the requested Google Wallet flow"
+        log(result, f"{step}: checking the repository for invite, OTP, homescreen, and Google Wallet screens")
         raise AssertionError(
-            "The repository only implements Splitwise flows; there is no invite / OTP / add-to-homescreen / Google Wallet route or component to automate."
+            "The repository does not implement invite, OTP, add-to-homescreen, or Google Wallet screens; "
+            "only the Splitwise sign-in and group flows exist."
         )
 
         result["status"] = "PASS"
@@ -75,7 +78,6 @@ async def run(playwright: Playwright) -> dict:
         log(result, "Execution stopped: the remaining steps depend on this one.")
     except Exception as e:
         if not started:
-            # The test never got going (browser/driver problem) — an execution error, not a test result.
             result["execution_status"] = "ERROR"
         result["error"] = f"{step}: {type(e).__name__}: {e}"
         log(result, f"FAIL: {step}: {type(e).__name__}: {e}")
@@ -96,7 +98,6 @@ async def run(playwright: Playwright) -> dict:
 async def main() -> None:
     async with async_playwright() as playwright:
         result = await run(playwright)
-    # The runner's verdict is the exit code: a FAIL must exit non-zero or it is recorded as PASSED.
     sys.exit(0 if result["status"] == "PASS" else 1)
 
 

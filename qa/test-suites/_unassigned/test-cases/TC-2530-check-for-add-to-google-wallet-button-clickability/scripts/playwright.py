@@ -1,14 +1,13 @@
 import asyncio
 import json
 import os
-import re
 import sys
 import traceback
-
 from playwright.async_api import async_playwright, Playwright, expect
 
 
 TEST_CASE_ID = "TC-2530"
+# No URL fallback: if the environment does not provide the hosted app URL, stop before the browser starts.
 BASE_URL = (os.environ.get("TEST_BASE_URL") or "").rstrip("/")
 
 
@@ -40,8 +39,8 @@ async def run(playwright: Playwright) -> dict:
             )
         log(result, f"PASS: {step}")
 
-        step = "Step 1: Open the landing screen"
-        log(result, f"{step}: visiting {BASE_URL}")
+        step = "Launch browser"
+        log(result, f"{step}: starting")
         browser = await playwright.chromium.launch(
             headless=os.environ.get("HEADLESS", "true").lower() != "false",
             channel=os.environ.get("BROWSER_CHANNEL") or None,
@@ -50,16 +49,25 @@ async def run(playwright: Playwright) -> dict:
         context = await browser.new_context()
         page = await context.new_page()
         started = True
-        await page.goto(BASE_URL)
-        await page.wait_for_load_state("networkidle")
-        await expect(page).to_have_url(re.compile(r".*/login$"))
-        await expect(page.get_by_role("heading", name="Sign in")).to_be_visible()
         log(result, f"PASS: {step}")
 
-        step = "Step 2: Check the requested wallet button"
-        log(result, f"{step}: the app source does not render a wallet control to click")
+        step = "Step 1: Open the landing screen"
+        log(result, f"{step}: {BASE_URL}")
+        await page.goto(BASE_URL)
+        await page.wait_for_load_state("networkidle")
+        log(result, f"PASS: {step}")
+
+        step = "Step 2: Verify the real landing screen"
+        log(result, f"{step}: expecting a redirect to /login and the sign-in form")
+        await expect(page).to_have_url(f"{BASE_URL}/login")
+        await expect(page.get_by_role("heading", name="Sign in", exact=True)).to_be_visible()
+        await expect(page.get_by_role("button", name="Sign in", exact=True)).to_be_visible()
+        log(result, f"PASS: {step}")
+
+        step = "Step 3: Ensure that 'Gpay Save to phone' Button is clickable"
+        log(result, f"{step}: the repo does not implement any Google Wallet / GPay control")
         raise AssertionError(
-            "No 'Add to google wallet' / 'Gpay Save to phone' button exists in the app source, so clickability cannot be verified"
+            "No Google Wallet / GPay button exists in the repository source; the app only exposes the Splitwise login screen and related pages."
         )
 
         result["status"] = "PASS"
@@ -69,6 +77,7 @@ async def run(playwright: Playwright) -> dict:
         log(result, "Execution stopped: the remaining steps depend on this one.")
     except Exception as e:
         if not started:
+            # The test never got going (browser/driver problem) — an execution error, not a test result.
             result["execution_status"] = "ERROR"
         result["error"] = f"{step}: {type(e).__name__}: {e}"
         log(result, f"FAIL: {step}: {type(e).__name__}: {e}")
@@ -89,6 +98,7 @@ async def run(playwright: Playwright) -> dict:
 async def main() -> None:
     async with async_playwright() as playwright:
         result = await run(playwright)
+    # The runner's verdict is the exit code: a FAIL must exit non-zero or it is recorded as PASSED.
     sys.exit(0 if result["status"] == "PASS" else 1)
 
 
