@@ -7,6 +7,7 @@ from playwright.async_api import async_playwright, Playwright, expect
 
 
 TEST_CASE_ID = "TC-2516"
+# No URL fallback: a run with no environment set must stop, not quietly hit some default site.
 BASE_URL = (os.environ.get("TEST_BASE_URL") or "").rstrip("/")
 
 
@@ -36,7 +37,6 @@ async def run(playwright: Playwright) -> dict:
             raise AssertionError(
                 f"Test data not in place: {', '.join(missing)} has no value — ADIS fills it before the run"
             )
-
         log(result, f"PASS: {step}")
 
         step = "Launch browser"
@@ -51,8 +51,8 @@ async def run(playwright: Playwright) -> dict:
         started = True
         log(result, f"PASS: {step}")
 
-        step = "Step 1: Open the landing screen"
-        log(result, f"{step}: {BASE_URL}")
+        step = "Step 1: User should be On Landing Screen"
+        log(result, f"{step}: opening {BASE_URL} and expecting the sign-in landing screen")
         await page.goto(BASE_URL)
         await page.wait_for_load_state("networkidle")
         await expect(page).to_have_url(f"{BASE_URL}/login")
@@ -62,11 +62,9 @@ async def run(playwright: Playwright) -> dict:
         step = "Step 2: Click on 'Add to Apple Wallet' button"
         log(
             result,
-            f"{step}: this repository does not implement an Add to Apple Wallet control or Ikea family card flow",
+            f"{step}: the repository has no implemented Add to Apple Wallet / Ikea family card control to click",
         )
-        raise AssertionError(
-            "Add to Apple Wallet / Ikea family card flow is not implemented in this repository"
-        )
+        raise AssertionError("Add to Apple Wallet / Ikea family card flow is not implemented in this repository")
 
         result["status"] = "PASS"
     except AssertionError as e:
@@ -75,6 +73,7 @@ async def run(playwright: Playwright) -> dict:
         log(result, "Execution stopped: the remaining steps depend on this one.")
     except Exception as e:
         if not started:
+            # The test never got going (browser/driver problem) — an execution error, not a test result.
             result["execution_status"] = "ERROR"
         result["error"] = f"{step}: {type(e).__name__}: {e}"
         log(result, f"FAIL: {step}: {type(e).__name__}: {e}")
@@ -95,6 +94,7 @@ async def run(playwright: Playwright) -> dict:
 async def main() -> None:
     async with async_playwright() as playwright:
         result = await run(playwright)
+    # The runner's verdict is the exit code: a FAIL must exit non-zero or it is recorded as PASSED.
     sys.exit(0 if result["status"] == "PASS" else 1)
 
 

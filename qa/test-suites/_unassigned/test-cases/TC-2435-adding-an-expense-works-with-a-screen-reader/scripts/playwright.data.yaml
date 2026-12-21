@@ -1,32 +1,21 @@
 rows:
-  - refs: {}
-    alias: bob
-    scope: SHARED
-    table: users
-    expect:
-      - name
-      - email
-    values:
-      name: Bob Iyer
-      email: bob.iyer@example.com
-    unique_marker:
-      - email
   - refs:
-      created_by: '@alice.id'
-    alias: goa_trip
+      created_by: '@user.id'
+    alias: group
     scope: SHARED
     table: expense_groups
     expect:
       - name
       - group_type
     values:
-      name: Goa Trip
-      group_type: TRIP
-    unique_marker: []
+      name: Screen reader expense group
+      group_type: OTHER
+    unique_marker:
+      - name
   - refs:
-      user_id: '@alice.id'
-      group_id: '@goa_trip.id'
-    alias: alice_admin
+      user_id: '@user.id'
+      group_id: '@group.id'
+    alias: membership
     scope: SHARED
     table: group_members
     expect:
@@ -34,29 +23,12 @@ rows:
     values:
       role: ADMIN
     unique_marker: []
-  - refs:
-      user_id: '@bob.id'
-      group_id: '@goa_trip.id'
-    alias: bob_member
-    scope: SHARED
-    table: group_members
-    expect:
-      - role
-    values:
-      role: MEMBER
-    unique_marker: []
 actors:
-  - alias: alice
+  - alias: user
     match:
       email: ${TEST_USERNAME}
     table: users
 params:
-  - key: GROUP_ID
-    from: '@goa_trip.id'
-  - key: GROUP_NAME
-    from: '@goa_trip.name'
-  - key: TEST_ALICE_NAME
-    from: '@alice.name'
-  - key: TEST_BOB_NAME
-    from: '@bob.name'
+  - key: TEST_GROUP_NAME
+    from: '@group.name'
 specVersion: 1

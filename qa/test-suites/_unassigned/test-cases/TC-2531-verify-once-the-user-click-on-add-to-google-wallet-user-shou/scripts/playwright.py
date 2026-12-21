@@ -31,8 +31,14 @@ async def run(playwright: Playwright) -> dict:
     try:
         log(result, f"{step}: starting")
         missing = []
+        username = os.environ.get("TEST_USERNAME", "")
+        password = os.environ.get("TEST_PASSWORD", "")
         if not BASE_URL:
             missing.append("TEST_BASE_URL")
+        if not username:
+            missing.append("TEST_USERNAME")
+        if not password:
+            missing.append("TEST_PASSWORD")
         if missing:
             raise AssertionError(
                 f"Test data not in place: {', '.join(missing)} has no value — ADIS fills it before the run"
@@ -54,13 +60,17 @@ async def run(playwright: Playwright) -> dict:
         step = "Step 1: Open the landing page"
         log(result, f"{step}: {BASE_URL}")
         await page.goto(BASE_URL)
-        # Wait for the client-rendered page to settle before asserting on text.
+        # Wait for the app to hydrate before typing: input typed earlier is lost and the form never submits.
         await page.wait_for_load_state("networkidle")
+        await page.wait_for_url("**/login")
         await expect(page.get_by_role("heading", name="Sign in", exact=True)).to_be_visible()
+        await expect(page.get_by_label("Email")).to_be_visible()
+        await expect(page.get_by_label("Password")).to_be_visible()
+        await expect(page.get_by_role("button", name="Sign in", exact=True)).to_be_visible()
         log(result, f"PASS: {step}")
 
-        step = "Step 2: Verify the invite-link flow exists"
-        log(result, f"{step}: expecting an invite-link / OTP / Google Wallet flow that this repo does not implement")
+        step = "Step 2: Click on the invite link"
+        log(result, f"{step}: expecting an invite-link / OTP / Google Wallet flow from the test case")
         raise AssertionError("Invite-link / OTP / Google Wallet flow is not implemented in this repository")
 
         result["status"] = "PASS"

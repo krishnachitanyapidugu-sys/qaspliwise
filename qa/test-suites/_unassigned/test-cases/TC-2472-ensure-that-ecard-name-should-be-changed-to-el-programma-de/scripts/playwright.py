@@ -55,20 +55,19 @@ async def run(playwright: Playwright) -> dict:
         log(result, f"{step}: {BASE_URL}{LOGIN_PATH}")
         await page.goto(f"{BASE_URL}{LOGIN_PATH}")
         await page.wait_for_load_state("networkidle")
-        await expect(page).to_have_url(f"{BASE_URL}{LOGIN_PATH}")
         log(result, f"PASS: {step}")
 
-        step = "Step 2: Verify the implemented sign-in screen"
-        log(result, f"{step}: expecting the exact Splitwise sign-in text from src/server.js")
+        step = "Step 2: Verify the sign-in screen"
+        log(result, f"{step}: expecting the source-defined 'Sign in' heading and submit button")
         await expect(page.get_by_role("heading", name="Sign in")).to_be_visible()
         await expect(page.get_by_role("button", name="Sign in")).to_be_visible()
         log(result, f"PASS: {step}")
 
         step = "Step 3: Verify the requested Google Wallet flow"
-        log(result, f"{step}: checking the repository for invite, OTP, homescreen, and Google Wallet screens")
+        log(result, f"{step}: checking whether invite, OTP, add-to-homescreen, and Google Wallet screens exist")
         raise AssertionError(
             "The repository does not implement invite, OTP, add-to-homescreen, or Google Wallet screens; "
-            "only the Splitwise sign-in and group flows exist."
+            "it only implements Splitwise sign-in, dashboard, groups, expenses, balances, settle up, activity, and API routes."
         )
 
         result["status"] = "PASS"

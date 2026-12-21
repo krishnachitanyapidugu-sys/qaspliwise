@@ -14,13 +14,13 @@ tags:
 requirements:
   - id: SPLITWISE-EPIC-01-STORY-05
     title: Fast and accessible to everyone
-script_status: awaiting_review
+script_status: draft
 script_framework: playwright-python
-script_updated_at: '2026-12-21T08:03:08.514Z'
+script_updated_at: '2026-12-21T08:10:50.654Z'
 last_run:
-  status: passed
+  status: failed
   environment: development
-  at: '2026-12-21T08:03:16.144Z'
+  at: null
   error: null
 ---
 ## Description

@@ -7,7 +7,7 @@ from playwright.async_api import async_playwright, Playwright, expect
 
 
 TEST_CASE_ID = "TC-2530"
-# No URL fallback: if the environment does not provide the hosted app URL, stop before the browser starts.
+# No URL fallback: a run with no environment set must stop, not quietly hit some default site.
 BASE_URL = (os.environ.get("TEST_BASE_URL") or "").rstrip("/")
 
 
@@ -57,17 +57,17 @@ async def run(playwright: Playwright) -> dict:
         await page.wait_for_load_state("networkidle")
         log(result, f"PASS: {step}")
 
-        step = "Step 2: Verify the real landing screen"
-        log(result, f"{step}: expecting a redirect to /login and the sign-in form")
+        step = "Step 2: Verify the landing redirect and sign-in form"
+        log(result, f"{step}: expecting /login with the Sign in heading and button")
         await expect(page).to_have_url(f"{BASE_URL}/login")
         await expect(page.get_by_role("heading", name="Sign in", exact=True)).to_be_visible()
-        await expect(page.get_by_role("button", name="Sign in", exact=True)).to_be_visible()
+        await expect(page.get_by_role("button", name="Sign in", exact=True)).to_be_enabled()
         log(result, f"PASS: {step}")
 
-        step = "Step 3: Ensure that 'Gpay Save to phone' Button is clickable"
-        log(result, f"{step}: the repo does not implement any Google Wallet / GPay control")
+        step = "Step 3: Check the requested Google Wallet control"
+        log(result, f"{step}: the repository has no 'Gpay Save to phone' or 'Add to google wallet' control")
         raise AssertionError(
-            "No Google Wallet / GPay button exists in the repository source; the app only exposes the Splitwise login screen and related pages."
+            "No source-controlled Google Wallet button exists in this app; the landing flow only exposes /login and the Sign in button."
         )
 
         result["status"] = "PASS"
