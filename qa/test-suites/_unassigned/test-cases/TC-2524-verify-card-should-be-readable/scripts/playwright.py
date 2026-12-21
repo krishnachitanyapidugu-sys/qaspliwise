@@ -32,8 +32,6 @@ async def run(playwright: Playwright) -> dict:
         if not BASE_URL:
             raise AssertionError("Test data not in place: TEST_BASE_URL has no value — ADIS fills it before the run")
 
-        # The repository only implements Splitwise routes. The requested card / OTP / GPay / wallet
-        # flow is not present in source, so there is nothing grounded to automate.
         raise AssertionError(
             "Requested card, OTP, GPay and wallet flow is not implemented in this repository; "
             "implemented routes are /login, /, /groups/new, /groups/:id, /groups/:id/expenses/new, "
