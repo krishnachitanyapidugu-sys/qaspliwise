@@ -1,0 +1,55 @@
+rows:
+  - refs:
+      created_by: '@actor.id'
+    alias: group
+    scope: SHARED
+    table: expense_groups
+    expect:
+      - name
+      - group_type
+    values:
+      name: adis-tc2435-Screen Reader Group
+      group_type: TRIP
+    unique_marker:
+      - name
+  - refs: {}
+    alias: friend
+    scope: SHARED
+    table: users
+    expect:
+      - name
+      - email
+    values:
+      name: Screen Reader Friend
+      email: screen-reader-friend@example.com
+    unique_marker:
+      - email
+  - refs:
+      user_id: '@actor.id'
+      group_id: '@group.id'
+    alias: actor_membership
+    scope: SHARED
+    table: group_members
+    expect:
+      - role
+    values:
+      role: ADMIN
+    unique_marker: []
+  - refs:
+      user_id: '@friend.id'
+      group_id: '@group.id'
+    alias: friend_membership
+    scope: SHARED
+    table: group_members
+    expect:
+      - role
+    values:
+      role: MEMBER
+    unique_marker: []
+actors:
+  - alias: actor
+    match:
+      email: ${TEST_USERNAME}
+    table: users
+params: []
+specVersion: 1
