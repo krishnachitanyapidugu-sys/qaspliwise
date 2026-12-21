@@ -8,7 +8,7 @@ from playwright.async_api import async_playwright, Playwright, expect
 
 TEST_CASE_ID = "TC-2454"
 # No URL fallback: a run with no environment set must stop, not quietly hit some default site.
-BASE_URL = (os.environ.get("TEST_BASE_URL") or os.environ.get("qa_site_url") or "").rstrip("/")
+BASE_URL = (os.environ.get("TEST_BASE_URL") or "").rstrip("/")
 
 
 def log(result: dict, message: str) -> None:
@@ -32,10 +32,6 @@ async def run(playwright: Playwright) -> dict:
         log(result, f"{step}: starting")
         if not BASE_URL:
             raise AssertionError("Test data not in place: TEST_BASE_URL has no value — ADIS fills it before the run")
-        log(result, f"PASS: {step}")
-
-        step = "Launch browser"
-        log(result, f"{step}: starting")
         browser = await playwright.chromium.launch(
             headless=os.environ.get("HEADLESS", "true").lower() != "false",
             channel=os.environ.get("BROWSER_CHANNEL") or None,
@@ -47,22 +43,18 @@ async def run(playwright: Playwright) -> dict:
         log(result, f"PASS: {step}")
 
         step = "Step 1: Click on inviation link"
-        log(result, f"{step}: opening {BASE_URL}")
-        await page.goto(BASE_URL)
-        # Wait for the server-rendered app to finish redirecting before reading the page.
+        log(result, f"{step}: opening the nearest real route, /login, because this repo has no invitation route")
+        await page.goto(f"{BASE_URL}/login")
         await page.wait_for_load_state("networkidle")
-        await page.wait_for_url("**/login")
-        log(result, f"PASS: {step}")
-
-        step = "Step 2: Enter OTP"
-        log(result, "Checking the implemented Splitwise page shell that this repo actually serves")
         await expect(page.get_by_role("heading", name="Sign in", exact=True)).to_be_visible()
         log(result, f"PASS: {step}")
 
-        step = "Step 3: In the format of alpha numeric"
-        log(result, "Stopping here: the requested OTP/invitation flow is not implemented in this repository")
-        raise AssertionError("OTP invitation flow is not implemented in this repository; available routes are Splitwise pages only")
+        step = "Step 2: Enter OTP"
+        log(result, "This repository does not implement an OTP screen or invitation flow; the test cannot continue.")
+        raise AssertionError("OTP invitation flow is not implemented in this repository")
 
+        step = "Step 3: In the format of alpha numeric"
+        log(result, f"{step}: not reachable because the OTP flow does not exist in this repo")
         result["status"] = "PASS"
     except AssertionError as e:
         result["error"] = f"{step}: {e}"

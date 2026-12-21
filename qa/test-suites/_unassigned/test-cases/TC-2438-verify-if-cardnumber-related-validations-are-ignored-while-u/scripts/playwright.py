@@ -30,8 +30,13 @@ async def run(playwright: Playwright) -> dict:
     step = "Precondition: test data and parameters"
     try:
         log(result, f"{step}: starting")
+        missing = []
         if not BASE_URL:
-            raise AssertionError("Test data not in place: TEST_BASE_URL has no value — ADIS fills it before the run")
+            missing.append("TEST_BASE_URL")
+        if missing:
+            raise AssertionError(
+                f"Test data not in place: {', '.join(missing)} has no value — ADIS fills it before the run"
+            )
         log(result, f"PASS: {step}")
 
         step = "Launch browser"
@@ -47,19 +52,23 @@ async def run(playwright: Playwright) -> dict:
         log(result, f"PASS: {step}")
 
         step = "Step 1: login into cmt"
-        log(result, f"{step}: opening the existing login page at {BASE_URL}{LOGIN_PATH}")
-        await page.goto(f"{BASE_URL}{LOGIN_PATH}")
+        log(result, f"{step}: opening the app root at {BASE_URL} and following the redirect to sign-in")
+        await page.goto(BASE_URL)
+        await page.wait_for_load_state("networkidle")
+        await expect(page).to_have_url(f"{BASE_URL}{LOGIN_PATH}")
         await page.wait_for_load_state("networkidle")
         await expect(page.get_by_role("heading", name="Sign in", exact=True)).to_be_visible()
+        await expect(page.get_by_label("Email")).to_be_visible()
+        await expect(page.get_by_label("Password")).to_be_visible()
+        await expect(page.get_by_role("button", name="Sign in", exact=True)).to_be_visible()
         log(result, f"PASS: {step}")
 
         step = "Step 2: click on upload campaign"
-        log(result, f"{step}: stopping because this repository has no campaign upload route or CardNumber validation flow")
+        log(result, f"{step}: no campaign upload control exists in this repository")
         raise AssertionError(
-            "No campaign upload/CardNumber flow exists in this repository; "
-            "Splitwise only implements /login, /, /groups/new, /groups/:id, "
-            "/groups/:id/expenses/new, /groups/:id/balances, /groups/:id/settle, "
-            "/activity, /api/groups/:id/balances, /dev/mailbox?email=..., /health."
+            "No campaign upload route, file input, or CardNumber validation exists in this repository; "
+            "only /login, /, /groups/new, /groups/:id, /groups/:id/expenses/new, /groups/:id/balances, "
+            "/groups/:id/settle, /activity, /api/groups/:id/balances, and /dev/mailbox are implemented."
         )
 
         result["status"] = "PASS"

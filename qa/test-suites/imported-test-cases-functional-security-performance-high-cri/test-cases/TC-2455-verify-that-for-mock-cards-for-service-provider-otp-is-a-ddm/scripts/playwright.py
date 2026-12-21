@@ -3,11 +3,11 @@ import json
 import os
 import sys
 import traceback
+
 from playwright.async_api import async_playwright, Playwright, expect
 
 
 TEST_CASE_ID = "TC-2455"
-# No URL fallback: a run with no environment set must stop, not quietly hit some default site.
 BASE_URL = (os.environ.get("TEST_BASE_URL") or os.environ.get("qa_site_url") or "").rstrip("/")
 
 
@@ -35,15 +35,12 @@ async def run(playwright: Playwright) -> dict:
             missing.append("TEST_BASE_URL")
         if missing:
             raise AssertionError(
-                f"Test data not in place: {', '.join(missing)} has no value - ADIS fills it before the run"
+                f"Test data not in place: {', '.join(missing)} has no value — ADIS fills it before the run"
             )
         log(result, f"PASS: {step}")
 
-        step = "Step 1: Click on invitation URL"
-        log(
-            result,
-            f"{step}: this repository does not implement an invitation URL or OTP screen, so I am opening the actual app root instead"
-        )
+        step = "Step 1: Open the app"
+        log(result, f"{step}: {BASE_URL}")
         browser = await playwright.chromium.launch(
             headless=os.environ.get("HEADLESS", "true").lower() != "false",
             channel=os.environ.get("BROWSER_CHANNEL") or None,
@@ -53,11 +50,15 @@ async def run(playwright: Playwright) -> dict:
         page = await context.new_page()
         started = True
         await page.goto(BASE_URL)
-        # Wait for the client app to finish hydrating before checking the page.
         await page.wait_for_load_state("networkidle")
-        await expect(page.get_by_role("heading", name="Sign in")).to_be_visible()
+        await expect(page.get_by_role("link", name="Splitwise")).to_be_visible()
+        log(result, f"PASS: {step}")
+
+        step = "Step 2: Verify the repository does not expose the requested invite/OTP flow"
+        log(result, f"{step}: expecting no invite URL, OTP screen, or mock-card service-provider flow in this repo")
         raise AssertionError(
-            "No invitation URL or OTP screen exists in this repository; the app only exposes Splitwise routes."
+            "No invite URL, OTP screen, or mock-card service-provider flow exists in this repository; "
+            "supported routes are Splitwise pages only."
         )
 
         result["status"] = "PASS"
@@ -67,7 +68,6 @@ async def run(playwright: Playwright) -> dict:
         log(result, "Execution stopped: the remaining steps depend on this one.")
     except Exception as e:
         if not started:
-            # The test never got going (browser/driver problem) - an execution error, not a test result.
             result["execution_status"] = "ERROR"
         result["error"] = f"{step}: {type(e).__name__}: {e}"
         log(result, f"FAIL: {step}: {type(e).__name__}: {e}")
@@ -88,7 +88,6 @@ async def run(playwright: Playwright) -> dict:
 async def main() -> None:
     async with async_playwright() as playwright:
         result = await run(playwright)
-    # The runner's verdict is the exit code: a FAIL must exit non-zero or it is recorded as PASSED.
     sys.exit(0 if result["status"] == "PASS" else 1)
 
 

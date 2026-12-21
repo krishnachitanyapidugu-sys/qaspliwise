@@ -18,16 +18,14 @@ requirements:
     title: 'Imported Req: Wrong OTP text update'
   - id: '358'
     title: Imported Test Cases
-script_status: awaiting_review
+script_status: draft
 script_framework: playwright-python
 script_updated_at: '2026-12-21T07:47:37.584Z'
 last_run:
-  status: blocked
+  status: failed
   environment: development
-  at: '2026-12-21T07:47:43.864Z'
-  error: >-
-    Splitwise Dev's site could not be reached — check its address, and that it
-    is up.
+  at: null
+  error: null
 ---
 ## Description
 
