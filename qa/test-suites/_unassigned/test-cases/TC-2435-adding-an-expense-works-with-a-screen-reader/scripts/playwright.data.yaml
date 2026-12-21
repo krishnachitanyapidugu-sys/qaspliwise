@@ -51,7 +51,9 @@ actors:
       email: ${TEST_USERNAME}
     table: users
 params:
-  - key: TEST_GROUP_NAME
+  - key: GROUP_ID
+    from: '@goa_trip.id'
+  - key: GROUP_NAME
     from: '@goa_trip.name'
   - key: TEST_ALICE_NAME
     from: '@alice.name'
