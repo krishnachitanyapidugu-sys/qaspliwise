@@ -8,7 +8,7 @@ from playwright.async_api import async_playwright, Playwright, expect
 
 TEST_CASE_ID = "TC-2522"
 # No URL fallback: a run with no environment set must stop, not quietly hit some default site.
-BASE_URL = (os.environ.get("TEST_BASE_URL") or os.environ.get("qa_site_url") or "").rstrip("/")
+BASE_URL = (os.environ.get("TEST_BASE_URL") or "").rstrip("/")
 
 
 def log(result: dict, message: str) -> None:
@@ -40,8 +40,9 @@ async def run(playwright: Playwright) -> dict:
         log(result, f"PASS: {step}")
 
         raise AssertionError(
-            "The requested wallet screen flow is not implemented in this repository; "
-            "the source only exposes Splitwise login, group, expense, balance, and mailbox routes."
+            "The requested wallet / invite-link / OTP / GPay flow is not implemented in this repository; "
+            "src/server.js only exposes Splitwise login, dashboard, group, expense, balance, settle-up, activity, "
+            "mailbox, and health routes."
         )
 
         browser = await playwright.chromium.launch(
@@ -52,7 +53,7 @@ async def run(playwright: Playwright) -> dict:
         context = await browser.new_context()
         page = await context.new_page()
         started = True
-        log(result, f"PASS: Launch browser")
+        log(result, "PASS: Launch browser")
 
         step = "Step 1: Open the app"
         log(result, f"{step}: {BASE_URL}")
