@@ -21,9 +21,7 @@ last_run:
   status: failed
   environment: development
   at: null
-  error: >-
-    The script did not pass against the app (an assertion, selector or step in
-    the script).
+  error: null
 ---
 ## Description
 

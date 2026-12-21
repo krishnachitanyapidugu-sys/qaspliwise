@@ -8,7 +8,7 @@ from playwright.async_api import async_playwright, Playwright, expect
 
 
 TEST_CASE_ID = "TC-2439"
-BASE_URL = (os.environ.get("TEST_BASE_URL") or "").rstrip("/")
+BASE_URL = (os.environ.get("TEST_BASE_URL") or os.environ.get("qa_site_url") or "").rstrip("/")
 LOGIN_PATH = "/login"
 
 
