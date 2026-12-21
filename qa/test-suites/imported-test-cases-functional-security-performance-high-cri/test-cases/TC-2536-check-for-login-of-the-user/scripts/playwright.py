@@ -49,6 +49,7 @@ async def run(playwright: Playwright) -> dict:
         step = "Step 1: Open the app"
         log(result, f"{step}: {BASE_URL}")
         await page.goto(BASE_URL)
+        # Wait for the app to hydrate before typing: input typed earlier is lost and the form never submits.
         await page.wait_for_load_state("networkidle")
         await expect(page).to_have_url(f"{BASE_URL}/login")
         await expect(page.get_by_role("heading", name="Sign in")).to_be_visible()

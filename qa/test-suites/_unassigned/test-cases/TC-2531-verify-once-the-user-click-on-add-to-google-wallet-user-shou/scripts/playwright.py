@@ -8,7 +8,7 @@ from playwright.async_api import async_playwright, Playwright, expect
 
 TEST_CASE_ID = "TC-2531"
 # No URL fallback: a run with no environment set must stop, not quietly hit some default site.
-BASE_URL = (os.environ.get("TEST_BASE_URL") or os.environ.get("qa_site_url") or "").rstrip("/")
+BASE_URL = (os.environ.get("TEST_BASE_URL") or "").rstrip("/")
 
 
 def log(result: dict, message: str) -> None:
@@ -31,14 +31,8 @@ async def run(playwright: Playwright) -> dict:
     try:
         log(result, f"{step}: starting")
         missing = []
-        username = os.environ.get("TEST_USERNAME", "")
-        password = os.environ.get("TEST_PASSWORD", "")
         if not BASE_URL:
             missing.append("TEST_BASE_URL")
-        if not username:
-            missing.append("TEST_USERNAME")
-        if not password:
-            missing.append("TEST_PASSWORD")
         if missing:
             raise AssertionError(
                 f"Test data not in place: {', '.join(missing)} has no value — ADIS fills it before the run"
@@ -57,10 +51,10 @@ async def run(playwright: Playwright) -> dict:
         started = True
         log(result, f"PASS: {step}")
 
-        step = "Step 1: Open the landing page"
+        step = "Step 1: Open the app"
         log(result, f"{step}: {BASE_URL}")
         await page.goto(BASE_URL)
-        # Wait for the app to hydrate before typing: input typed earlier is lost and the form never submits.
+        # The server redirects unauthenticated visitors to /login, which is the real landing state here.
         await page.wait_for_load_state("networkidle")
         await page.wait_for_url("**/login")
         await expect(page.get_by_role("heading", name="Sign in", exact=True)).to_be_visible()
