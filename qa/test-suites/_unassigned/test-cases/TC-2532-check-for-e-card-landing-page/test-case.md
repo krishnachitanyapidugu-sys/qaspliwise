@@ -16,13 +16,13 @@ requirements:
     title: 'Imported Req: MX-Ecard Landing Screen'
   - id: '358'
     title: Imported Test Cases
-script_status: draft
+script_status: awaiting_review
 script_framework: playwright-python
-script_updated_at: '2026-12-21T08:09:39.374Z'
+script_updated_at: '2026-12-21T08:12:16.551Z'
 last_run:
-  status: failed
+  status: passed
   environment: development
-  at: null
+  at: '2026-12-21T08:12:23.792Z'
   error: null
 ---
 ## Description

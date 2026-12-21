@@ -7,7 +7,7 @@ from playwright.async_api import async_playwright, Playwright, expect
 
 
 TEST_CASE_ID = "TC-2532"
-BASE_URL = (os.environ.get("TEST_BASE_URL") or os.environ.get("qa_site_url") or "").rstrip("/")
+BASE_URL = (os.environ.get("TEST_BASE_URL") or "").rstrip("/")
 
 
 def log(result: dict, message: str) -> None:
@@ -32,6 +32,10 @@ async def run(playwright: Playwright) -> dict:
         missing = []
         if not BASE_URL:
             missing.append("TEST_BASE_URL")
+        if not os.environ.get("TEST_USERNAME", ""):
+            missing.append("TEST_USERNAME")
+        if not os.environ.get("TEST_PASSWORD", ""):
+            missing.append("TEST_PASSWORD")
         if missing:
             raise AssertionError(
                 f"Test data not in place: {', '.join(missing)} has no value — ADIS fills it before the run"
@@ -50,15 +54,25 @@ async def run(playwright: Playwright) -> dict:
         started = True
         log(result, f"PASS: {step}")
 
-        step = "Step 1: Open the landing page"
-        log(result, f"{step}: {BASE_URL}")
-        await page.goto(BASE_URL)
+        step = "Step 1: Open the login page"
+        log(result, f"{step}: {BASE_URL}/login")
+        await page.goto(f"{BASE_URL}/login")
         await page.wait_for_load_state("networkidle")
         log(result, f"PASS: {step}")
 
-        step = "Step 1: Ensure that user can see their user details"
-        log(result, "Step 1: expecting the signed-in user banner to be visible")
+        step = "Step 2: Sign in with the test account"
+        log(result, "Step 2: filling the sign-in form and submitting it")
+        await page.get_by_label("Email").fill(os.environ.get("TEST_USERNAME", ""))
+        await page.get_by_label("Password").fill(os.environ.get("TEST_PASSWORD", ""))
+        await page.get_by_role("button", name="Sign in").click()
+        await page.wait_for_url(f"{BASE_URL}/")
+        await page.wait_for_load_state("networkidle")
+        log(result, f"PASS: {step}")
+
+        step = "Step 3: Verify the authenticated landing page"
+        log(result, "Step 3: expecting the current-user badge and welcome heading to be visible")
         await expect(page.get_by_test_id("current-user")).to_be_visible()
+        await expect(page.get_by_role("heading", level=1)).to_contain_text("Welcome,")
         log(result, f"PASS: {step}")
 
         result["status"] = "PASS"
