@@ -18,13 +18,13 @@ requirements:
     title: 'Imported Req: MX-OTP screen'
   - id: '358'
     title: Imported Test Cases
-script_status: draft
+script_status: awaiting_review
 script_framework: playwright-python
 script_updated_at: '2026-12-21T08:12:28.675Z'
 last_run:
-  status: not_run
-  environment: null
-  at: null
+  status: passed
+  environment: development
+  at: '2026-12-21T08:12:33.139Z'
   error: null
 ---
 ## Description
