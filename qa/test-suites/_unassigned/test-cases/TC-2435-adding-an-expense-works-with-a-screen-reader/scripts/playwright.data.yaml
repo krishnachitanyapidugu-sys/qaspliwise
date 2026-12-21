@@ -1,4 +1,16 @@
 rows:
+  - refs: {}
+    alias: friend
+    scope: SHARED
+    table: users
+    expect:
+      - email
+      - name
+    values:
+      name: Screen Reader Friend
+      email: screen.reader.friend@example.com
+    unique_marker:
+      - email
   - refs:
       created_by: '@user.id'
     alias: group
@@ -8,14 +20,13 @@ rows:
       - name
       - group_type
     values:
-      name: Screen reader expense group
+      name: Screen reader group
       group_type: OTHER
-    unique_marker:
-      - name
+    unique_marker: []
   - refs:
       user_id: '@user.id'
       group_id: '@group.id'
-    alias: membership
+    alias: group_member_user
     scope: SHARED
     table: group_members
     expect:
@@ -23,12 +34,21 @@ rows:
     values:
       role: ADMIN
     unique_marker: []
+  - refs:
+      user_id: '@friend.id'
+      group_id: '@group.id'
+    alias: group_member_friend
+    scope: SHARED
+    table: group_members
+    expect:
+      - role
+    values:
+      role: MEMBER
+    unique_marker: []
 actors:
   - alias: user
     match:
       email: ${TEST_USERNAME}
     table: users
-params:
-  - key: TEST_GROUP_NAME
-    from: '@group.name'
+params: []
 specVersion: 1
