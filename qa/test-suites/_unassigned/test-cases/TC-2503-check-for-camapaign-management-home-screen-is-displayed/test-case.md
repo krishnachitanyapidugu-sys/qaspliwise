@@ -16,6 +16,16 @@ requirements:
     title: 'Imported Req: MX-CMT'
   - id: '358'
     title: Imported Test Cases
+script_status: awaiting_review
+script_framework: playwright-python
+script_updated_at: '2026-12-21T07:42:45.250Z'
+last_run:
+  status: blocked
+  environment: development
+  at: '2026-12-21T07:42:51.428Z'
+  error: >-
+    Splitwise Dev's site could not be reached — check its address, and that it
+    is up.
 ---
 ## Description
 
