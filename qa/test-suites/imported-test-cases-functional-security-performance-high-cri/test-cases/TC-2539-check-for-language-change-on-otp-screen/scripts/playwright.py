@@ -58,8 +58,8 @@ async def run(playwright: Playwright) -> dict:
         await expect(page).to_have_url(f"{BASE_URL}/login")
         log(result, f"PASS: {step}")
 
-        step = "Step 2: Verify the sign-in form"
-        log(result, "Step 2: expecting the implemented sign-in heading, fields, and submit button")
+        step = "Step 2: Verify the implemented sign-in form"
+        log(result, "Step 2: expecting the implemented Sign in heading, email field, password field, and button")
         await expect(page.get_by_role("heading", name="Sign in")).to_be_visible()
         await expect(page.get_by_label("Email")).to_be_visible()
         await expect(page.get_by_label("Password")).to_be_visible()
@@ -79,6 +79,7 @@ async def run(playwright: Playwright) -> dict:
         log(result, "Execution stopped: the remaining steps depend on this one.")
     except Exception as e:
         if not started:
+            # The test never got going (browser/driver problem) — an execution error, not a test result.
             result["execution_status"] = "ERROR"
         result["error"] = f"{step}: {type(e).__name__}: {e}"
         log(result, f"FAIL: {step}: {type(e).__name__}: {e}")
