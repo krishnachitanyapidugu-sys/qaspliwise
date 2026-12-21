@@ -20,7 +20,7 @@ requirements:
     title: Imported Test Cases
 script_status: draft
 script_framework: playwright-python
-script_updated_at: '2026-12-21T07:53:56.375Z'
+script_updated_at: '2026-12-21T07:56:27.698Z'
 last_run:
   status: failed
   environment: development

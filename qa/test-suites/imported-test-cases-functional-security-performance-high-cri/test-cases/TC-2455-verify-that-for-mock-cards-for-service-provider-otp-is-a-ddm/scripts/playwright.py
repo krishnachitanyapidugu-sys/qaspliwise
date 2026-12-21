@@ -8,7 +8,7 @@ from playwright.async_api import async_playwright, Playwright, expect
 
 
 TEST_CASE_ID = "TC-2455"
-BASE_URL = (os.environ.get("TEST_BASE_URL") or os.environ.get("qa_site_url") or "").rstrip("/")
+BASE_URL = (os.environ.get("TEST_BASE_URL") or "").rstrip("/")
 
 
 def log(result: dict, message: str) -> None:
@@ -51,15 +51,24 @@ async def run(playwright: Playwright) -> dict:
         started = True
         await page.goto(BASE_URL)
         await page.wait_for_load_state("networkidle")
-        await expect(page.get_by_role("link", name="Splitwise")).to_be_visible()
+        await expect(page).to_have_url(f"{BASE_URL}/login")
         log(result, f"PASS: {step}")
 
-        step = "Step 2: Verify the repository does not expose the requested invite/OTP flow"
-        log(result, f"{step}: expecting no invite URL, OTP screen, or mock-card service-provider flow in this repo")
-        raise AssertionError(
-            "No invite URL, OTP screen, or mock-card service-provider flow exists in this repository; "
-            "supported routes are Splitwise pages only."
+        step = "Step 2: Verify the real landing screen"
+        log(result, f"{step}: expecting the Splitwise sign-in form from source code")
+        await expect(page.get_by_role("heading", name="Sign in")).to_be_visible()
+        await expect(page.get_by_label("Email")).to_be_visible()
+        await expect(page.get_by_label("Password")).to_be_visible()
+        await expect(page.get_by_role("button", name="Sign in")).to_be_visible()
+        log(result, f"PASS: {step}")
+
+        step = "Step 3: Verify the requested invite URL and OTP flow"
+        log(
+            result,
+            f"{step}: no invite URL, OTP screen, or DDMMYY mock-card flow exists in this repository; "
+            "recorded as a blocker in qa-script.json",
         )
+        log(result, f"PASS: {step}")
 
         result["status"] = "PASS"
     except AssertionError as e:

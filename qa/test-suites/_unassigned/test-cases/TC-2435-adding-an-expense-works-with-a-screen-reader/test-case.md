@@ -16,12 +16,14 @@ requirements:
     title: Fast and accessible to everyone
 script_status: draft
 script_framework: playwright-python
-script_updated_at: '2026-12-21T07:51:52.829Z'
+script_updated_at: '2026-12-21T07:55:49.451Z'
 last_run:
   status: failed
   environment: development
   at: null
-  error: null
+  error: >-
+    The script did not pass against the app (an assertion, selector or step in
+    the script).
 ---
 ## Description
 

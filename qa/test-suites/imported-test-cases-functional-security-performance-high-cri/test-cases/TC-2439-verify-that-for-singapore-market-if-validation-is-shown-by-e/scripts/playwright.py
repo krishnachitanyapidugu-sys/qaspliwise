@@ -3,12 +3,12 @@ import json
 import os
 import sys
 import traceback
+
 from playwright.async_api import async_playwright, Playwright, expect
 
 
 TEST_CASE_ID = "TC-2439"
-# No URL fallback: a run with no environment set must stop, not quietly hit some default site.
-BASE_URL = (os.environ.get("TEST_BASE_URL") or os.environ.get("qa_site_url") or "").rstrip("/")
+BASE_URL = (os.environ.get("TEST_BASE_URL") or "").rstrip("/")
 LOGIN_PATH = "/login"
 
 
@@ -31,14 +31,12 @@ async def run(playwright: Playwright) -> dict:
     step = "Precondition: test data and parameters"
     try:
         log(result, f"{step}: starting")
-        missing = []
         if not BASE_URL:
-            missing.append("TEST_BASE_URL")
-        if missing:
-            raise AssertionError(
-                f"Test data not in place: {', '.join(missing)} has no value — ADIS fills it before the run"
-            )
+            raise AssertionError("Test data not in place: TEST_BASE_URL has no value — ADIS fills it before the run")
+        log(result, f"PASS: {step}")
 
+        step = "Launch browser"
+        log(result, f"{step}: starting")
         browser = await playwright.chromium.launch(
             headless=os.environ.get("HEADLESS", "true").lower() != "false",
             channel=os.environ.get("BROWSER_CHANNEL") or None,
@@ -49,25 +47,32 @@ async def run(playwright: Playwright) -> dict:
         started = True
         log(result, f"PASS: {step}")
 
-        step = "Step 1: Enter wrong OTP"
-        log(result, f"{step}: opening {BASE_URL}{LOGIN_PATH} and verifying the implemented auth screen")
+        step = "Step 1: Open the app"
+        log(result, f"{step}: {BASE_URL}")
         await page.goto(BASE_URL)
         await page.wait_for_load_state("networkidle")
         await expect(page).to_have_url(f"{BASE_URL}{LOGIN_PATH}")
-        await expect(page.get_by_role("heading", name="Sign in", exact=True)).to_be_visible()
+        log(result, f"PASS: {step}")
+
+        step = "Step 2: Verify the available auth screen"
+        log(result, f"{step}: expecting the Splitwise sign-in form with Email, Password, and Sign in")
+        await expect(page.get_by_role("heading", name="Sign in")).to_be_visible()
         await expect(page.get_by_label("Email")).to_be_visible()
         await expect(page.get_by_label("Password")).to_be_visible()
-        await expect(page.get_by_role("button", name="Sign in", exact=True)).to_be_visible()
-        raise AssertionError("No OTP screen exists in this repository; /login only renders email/password sign-in.")
+        await expect(page.get_by_role("button", name="Sign in")).to_be_visible()
+        log(result, f"PASS: {step}")
+
+        step = "Step 3: Confirm the requested OTP flow exists"
+        log(result, f"{step}: the repository only exposes /login, not an OTP screen")
+        raise AssertionError("OTP validation flow is not implemented in this repository; available auth page is /login")
 
         result["status"] = "PASS"
     except AssertionError as e:
         result["error"] = f"{step}: {e}"
         log(result, f"FAIL: {step}: {e}")
-        log(result, "Execution stopped: the requested OTP flow is not implemented in this repository.")
+        log(result, "Execution stopped: the remaining steps depend on this one.")
     except Exception as e:
         if not started:
-            # The test never got going (browser/driver problem) — an execution error, not a test result.
             result["execution_status"] = "ERROR"
         result["error"] = f"{step}: {type(e).__name__}: {e}"
         log(result, f"FAIL: {step}: {type(e).__name__}: {e}")
@@ -88,7 +93,6 @@ async def run(playwright: Playwright) -> dict:
 async def main() -> None:
     async with async_playwright() as playwright:
         result = await run(playwright)
-    # The runner's verdict is the exit code: a FAIL must exit non-zero or it is recorded as PASSED.
     sys.exit(0 if result["status"] == "PASS" else 1)
 
 

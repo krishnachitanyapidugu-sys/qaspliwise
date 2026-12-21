@@ -7,6 +7,7 @@ from playwright.async_api import async_playwright, Playwright, expect
 
 
 TEST_CASE_ID = "TC-2438"
+# No URL fallback: a run with no environment set must stop, not quietly hit some default site.
 BASE_URL = (os.environ.get("TEST_BASE_URL") or "").rstrip("/")
 LOGIN_PATH = "/login"
 
@@ -56,7 +57,6 @@ async def run(playwright: Playwright) -> dict:
         await page.goto(BASE_URL)
         await page.wait_for_load_state("networkidle")
         await expect(page).to_have_url(f"{BASE_URL}{LOGIN_PATH}")
-        await page.wait_for_load_state("networkidle")
         await expect(page.get_by_role("heading", name="Sign in", exact=True)).to_be_visible()
         await expect(page.get_by_label("Email")).to_be_visible()
         await expect(page.get_by_label("Password")).to_be_visible()
@@ -64,11 +64,9 @@ async def run(playwright: Playwright) -> dict:
         log(result, f"PASS: {step}")
 
         step = "Step 2: click on upload campaign"
-        log(result, f"{step}: no campaign upload control exists in this repository")
+        log(result, f"{step}: no campaign upload route, file input, or CardNumber validation exists in this repository")
         raise AssertionError(
-            "No campaign upload route, file input, or CardNumber validation exists in this repository; "
-            "only /login, /, /groups/new, /groups/:id, /groups/:id/expenses/new, /groups/:id/balances, "
-            "/groups/:id/settle, /activity, /api/groups/:id/balances, and /dev/mailbox are implemented."
+            "No campaign upload route, file input, or CardNumber validation exists in this repository."
         )
 
         result["status"] = "PASS"
@@ -78,6 +76,7 @@ async def run(playwright: Playwright) -> dict:
         log(result, "Execution stopped: the remaining steps depend on this one.")
     except Exception as e:
         if not started:
+            # The test never got going (browser/driver problem) — an execution error, not a test result.
             result["execution_status"] = "ERROR"
         result["error"] = f"{step}: {type(e).__name__}: {e}"
         log(result, f"FAIL: {step}: {type(e).__name__}: {e}")
@@ -98,6 +97,7 @@ async def run(playwright: Playwright) -> dict:
 async def main() -> None:
     async with async_playwright() as playwright:
         result = await run(playwright)
+    # The runner's verdict is the exit code: a FAIL must exit non-zero or it is recorded as PASSED.
     sys.exit(0 if result["status"] == "PASS" else 1)
 
 
