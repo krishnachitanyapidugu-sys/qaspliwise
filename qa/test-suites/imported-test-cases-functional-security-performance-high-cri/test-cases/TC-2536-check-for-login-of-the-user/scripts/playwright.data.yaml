@@ -1,0 +1,3 @@
+requires:
+  - TEST_BASE_URL
+  - DATABASE_URL

@@ -30,8 +30,15 @@ async def run(playwright: Playwright) -> dict:
     step = "Precondition: test data and parameters"
     try:
         log(result, f"{step}: starting")
+        missing = []
         if not BASE_URL:
-            raise AssertionError("TEST_BASE_URL has no value")
+            missing.append("TEST_BASE_URL")
+        if not os.environ.get("DATABASE_URL", ""):
+            missing.append("DATABASE_URL")
+        if missing:
+            raise AssertionError(
+                f"Test data not in place: {', '.join(missing)} has no value — ADIS fills it before the run"
+            )
         log(result, f"PASS: {step}")
 
         step = "Launch browser"
@@ -49,7 +56,7 @@ async def run(playwright: Playwright) -> dict:
         step = "Step 1: Open the app"
         log(result, f"{step}: {BASE_URL}")
         await page.goto(BASE_URL)
-        # Wait for the app to hydrate before typing: input typed earlier is lost and the form never submits.
+        # Wait for the app to hydrate before asserting on the redirected page.
         await page.wait_for_load_state("networkidle")
         await expect(page).to_have_url(f"{BASE_URL}/login")
         await expect(page.get_by_role("heading", name="Sign in")).to_be_visible()
