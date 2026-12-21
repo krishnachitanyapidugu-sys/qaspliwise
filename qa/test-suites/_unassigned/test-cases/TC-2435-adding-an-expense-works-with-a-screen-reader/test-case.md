@@ -16,11 +16,11 @@ requirements:
     title: Fast and accessible to everyone
 script_status: awaiting_review
 script_framework: playwright-python
-script_updated_at: '2026-12-21T07:45:16.552Z'
+script_updated_at: '2026-12-21T07:51:52.829Z'
 last_run:
   status: blocked
   environment: development
-  at: '2026-12-21T07:45:28.881Z'
+  at: '2026-12-21T07:51:57.439Z'
   error: >-
     Splitwise Dev's site could not be reached — check its address, and that it
     is up.
