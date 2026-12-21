@@ -22,14 +22,16 @@ requirements:
       clear the cache in any of the web browsers; PWA-Home screen
   - id: '358'
     title: Imported Test Cases
-script_status: draft
+script_status: awaiting_review
 script_framework: playwright-python
 script_updated_at: '2026-12-21T07:48:17.936Z'
 last_run:
-  status: not_run
-  environment: null
-  at: null
-  error: null
+  status: blocked
+  environment: development
+  at: '2026-12-21T07:48:22.457Z'
+  error: >-
+    Splitwise Dev's site could not be reached — check its address, and that it
+    is up.
 ---
 ## Description
 
