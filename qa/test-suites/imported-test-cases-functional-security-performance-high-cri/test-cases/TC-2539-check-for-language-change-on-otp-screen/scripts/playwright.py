@@ -7,6 +7,7 @@ from playwright.async_api import async_playwright, Playwright, expect
 
 
 TEST_CASE_ID = "TC-2539"
+# No URL fallback: a run with no environment set must stop, not quietly hit some default site.
 BASE_URL = (os.environ.get("TEST_BASE_URL") or "").rstrip("/")
 
 
@@ -36,7 +37,6 @@ async def run(playwright: Playwright) -> dict:
             raise AssertionError(
                 f"Test data not in place: {', '.join(missing)} has no value — ADIS fills it before the run"
             )
-
         log(result, f"PASS: {step}")
 
         step = "Launch browser"
@@ -55,11 +55,14 @@ async def run(playwright: Playwright) -> dict:
         log(result, f"{step}: {BASE_URL}/login")
         await page.goto(f"{BASE_URL}/login")
         await page.wait_for_load_state("networkidle")
+        await expect(page).to_have_url(f"{BASE_URL}/login")
         log(result, f"PASS: {step}")
 
         step = "Step 2: Verify the sign-in form"
-        log(result, "Step 2: expecting the /login screen to render the sign-in heading and button")
+        log(result, "Step 2: expecting the implemented sign-in heading, fields, and submit button")
         await expect(page.get_by_role("heading", name="Sign in")).to_be_visible()
+        await expect(page.get_by_label("Email")).to_be_visible()
+        await expect(page.get_by_label("Password")).to_be_visible()
         await expect(page.get_by_role("button", name="Sign in")).to_be_visible()
         log(result, f"PASS: {step}")
 
@@ -96,6 +99,7 @@ async def run(playwright: Playwright) -> dict:
 async def main() -> None:
     async with async_playwright() as playwright:
         result = await run(playwright)
+    # The runner's verdict is the exit code: a FAIL must exit non-zero or it is recorded as PASSED.
     sys.exit(0 if result["status"] == "PASS" else 1)
 
 

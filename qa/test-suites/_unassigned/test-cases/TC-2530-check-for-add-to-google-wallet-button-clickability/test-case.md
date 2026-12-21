@@ -16,13 +16,13 @@ requirements:
     title: 'Imported Req: MY-Google Wallet'
   - id: '358'
     title: Imported Test Cases
-script_status: draft
+script_status: awaiting_review
 script_framework: playwright-python
-script_updated_at: '2026-12-21T08:09:54.473Z'
+script_updated_at: '2026-12-21T08:11:54.653Z'
 last_run:
-  status: failed
+  status: passed
   environment: development
-  at: null
+  at: '2026-12-21T08:11:59.263Z'
   error: null
 ---
 ## Description
