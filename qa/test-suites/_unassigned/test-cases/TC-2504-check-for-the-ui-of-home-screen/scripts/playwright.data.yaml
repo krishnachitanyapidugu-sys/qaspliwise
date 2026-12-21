@@ -1,0 +1,36 @@
+rows:
+  - refs:
+      created_by: '@test_account.id'
+    alias: home_group
+    scope: SHARED
+    table: expense_groups
+    expect:
+      - name
+      - group_type
+    values:
+      name: Home Screen QA Group
+      group_type: HOME
+    unique_marker:
+      - name
+  - refs:
+      user_id: '@test_account.id'
+      group_id: '@home_group.id'
+    alias: home_membership
+    scope: SHARED
+    table: group_members
+    expect:
+      - role
+    values:
+      role: ADMIN
+    unique_marker: []
+actors:
+  - alias: test_account
+    match:
+      email: ${TEST_USERNAME}
+    table: users
+params:
+  - key: TEST_ACCOUNT_NAME
+    from: '@test_account.name'
+  - key: TEST_GROUP_NAME
+    from: '@home_group.name'
+specVersion: 1
