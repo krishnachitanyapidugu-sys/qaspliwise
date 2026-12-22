@@ -48,12 +48,17 @@ async def run(playwright: Playwright) -> dict:
         started = True
         log(result, f"PASS: {step}")
 
-        step = "Step 1: Open the app"
-        log(result, f"{step}: {BASE_URL}")
-        await page.goto(BASE_URL)
-        # Wait for hydration before reading the page so the login shell is stable.
+        step = "Step 1: Open the grounded auth screen"
+        login_url = f"{BASE_URL}/login"
+        log(result, f"{step}: {login_url}")
+        await page.goto(login_url)
+        # Wait for the app shell to finish hydrating before checking the form.
         await page.wait_for_load_state("networkidle")
+        await expect(page).to_have_url(login_url)
         await expect(page.get_by_role("heading", name="Sign in")).to_be_visible()
+        await expect(page.get_by_label("Email")).to_be_visible()
+        await expect(page.get_by_label("Password")).to_be_visible()
+        await expect(page.get_by_role("button", name="Sign in")).to_be_visible()
         log(result, f"PASS: {step}")
 
         step = "Step 2: Verify the requested OTP flow"
@@ -62,7 +67,7 @@ async def run(playwright: Playwright) -> dict:
             "Step 2: checking the repository for the invitation-link / OTP screen described by the case",
         )
         raise AssertionError(
-            "No OTP or invitation-link flow exists in this Splitwise repository; only /login, /, /groups/*, /activity, /api/groups/:id/balances, and /dev/mailbox are implemented"
+            "No OTP or invitation-link flow exists in this Splitwise repository; only /login and /dev/mailbox are implemented"
         )
 
         result["status"] = "PASS"
