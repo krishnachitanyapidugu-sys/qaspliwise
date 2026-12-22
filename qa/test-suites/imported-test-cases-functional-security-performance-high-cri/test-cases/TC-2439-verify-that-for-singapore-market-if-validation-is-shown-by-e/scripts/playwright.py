@@ -3,13 +3,12 @@ import json
 import os
 import sys
 import traceback
-
-from playwright.async_api import Playwright, async_playwright, expect
+from playwright.async_api import async_playwright, Playwright, expect
 
 
 TEST_CASE_ID = "TC-2439"
 # No URL fallback: a run with no environment set must stop, not quietly hit some default site.
-BASE_URL = (os.environ.get("TEST_BASE_URL") or os.environ.get("qa_site_url") or "").rstrip("/")
+BASE_URL = (os.environ.get("TEST_BASE_URL") or "").rstrip("/")
 
 
 def log(result: dict, message: str) -> None:
@@ -34,6 +33,8 @@ async def run(playwright: Playwright) -> dict:
         missing = []
         if not BASE_URL:
             missing.append("TEST_BASE_URL")
+        if not os.environ.get("DATABASE_URL", ""):
+            missing.append("DATABASE_URL")
         if missing:
             raise AssertionError(
                 f"Test data not in place: {', '.join(missing)} has no value — ADIS fills it before the run"
@@ -50,13 +51,14 @@ async def run(playwright: Playwright) -> dict:
         log(result, f"PASS: {step}")
 
         step = "Step 1: Enter wrong OTP"
-        log(result, f"{step}: opening the grounded auth screen at /login")
+        log(result, f"{step}: opening the only grounded auth screen at /login")
         await page.goto(f"{BASE_URL}/login")
         await page.wait_for_load_state("networkidle")
         await expect(page.get_by_role("heading", name="Sign in", exact=True)).to_be_visible()
         await expect(page.get_by_role("button", name="Sign in", exact=True)).to_be_visible()
         raise AssertionError(
-            "Requested OTP screen is not present in this repository; only the email/password sign-in page at /login exists."
+            "The requested Singapore OTP flow is not implemented in this repository; "
+            "only the email/password sign-in screen at /login exists."
         )
 
         result["status"] = "PASS"

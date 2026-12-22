@@ -49,15 +49,21 @@ async def run(playwright: Playwright) -> dict:
         started = True
 
         step = "Step 1: login into cmt"
-        log(result, f"{step}: opening {BASE_URL} and verifying the reachable app is the Splitwise sign-in page")
+        log(result, f"{step}: opening {BASE_URL} and waiting for the Splitwise sign-in page")
         await page.goto(BASE_URL)
         # Wait for the app to hydrate before asserting: client-rendered content can arrive after the initial HTML.
         await page.wait_for_load_state("networkidle")
+        await expect(page).to_have_url(f"{BASE_URL}/login")
         await expect(page.get_by_role("heading", name="Sign in")).to_be_visible()
+        await expect(page.get_by_role("button", name="Sign in")).to_be_visible()
+        log(result, f"PASS: {step}")
+
+        step = "Step 2: upload campaign data"
+        log(result, f"{step}: checking whether this repository contains the requested campaign upload flow")
         raise AssertionError(
-            "TC-2438 cannot be automated from this repository: the codebase only implements Splitwise "
-            "routes (/login, /groups, /groups/:id/expenses/new, balances, settle-up) and has no campaign "
-            "upload screen, file input, submit button, or CardNumber validation."
+            "TC-2438 cannot be automated from this repository: src/server.js only defines Splitwise "
+            "pages (/login, /groups, /groups/:id/expenses/new, /groups/:id/balances, /groups/:id/settle, "
+            "/activity, /api/groups/:id/balances) and has no campaign upload screen or CardNumber validation."
         )
     except AssertionError as e:
         result["error"] = f"{step}: {e}"
