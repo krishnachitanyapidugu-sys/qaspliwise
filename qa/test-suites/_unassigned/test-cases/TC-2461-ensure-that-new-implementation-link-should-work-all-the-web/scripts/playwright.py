@@ -46,6 +46,7 @@ async def run(playwright: Playwright) -> dict:
             headless=os.environ.get("HEADLESS", "true").lower() != "false",
             channel=os.environ.get("BROWSER_CHANNEL") or None,
             slow_mo=int(os.environ.get("SLOW_MO") or 0),
+            args=["--no-sandbox", "--disable-dev-shm-usage", "--disable-gpu"],
         )
         context = await browser.new_context()
         page = await context.new_page()
@@ -53,18 +54,19 @@ async def run(playwright: Playwright) -> dict:
         log(result, f"PASS: {step}")
 
         step = "Step 1: Open the app"
-        log(result, f"{step}: {BASE_URL}/")
-        await page.goto(f"{BASE_URL}/")
+        log(result, f"{step}: {BASE_URL}")
+        await page.goto(BASE_URL)
+        # Wait for the app to hydrate before checking the redirect and page content.
         await page.wait_for_load_state("networkidle")
         log(result, f"PASS: {step}")
 
-        step = "Step 2: Confirm the app redirects to the sign-in page"
-        log(result, "Step 2: expecting the protected home page to redirect to /login")
+        step = "Step 2: Verify the app redirects to the sign-in page"
+        log(result, "Step 2: expecting the anonymous root route to end on /login")
         await expect(page).to_have_url(re.compile(r".*/login$"))
         log(result, f"PASS: {step}")
 
-        step = "Step 3: Confirm the sign-in form renders"
-        log(result, "Step 3: expecting the sign-in heading, email field, password field, and submit button")
+        step = "Step 3: Verify the sign-in form renders"
+        log(result, "Step 3: expecting the Sign in heading, Email field, Password field, and Sign in button")
         await expect(page.get_by_role("heading", name="Sign in")).to_be_visible()
         await expect(page.get_by_label("Email")).to_be_visible()
         await expect(page.get_by_label("Password")).to_be_visible()

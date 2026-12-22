@@ -39,7 +39,7 @@ async def run(playwright: Playwright) -> dict:
             )
 
         raise AssertionError(
-            "Requested campaign upload/CardNumber flow is not implemented in this repository"
+            "Campaign upload/CardNumber flow is not implemented in this repository"
         )
 
         browser = await playwright.chromium.launch(
