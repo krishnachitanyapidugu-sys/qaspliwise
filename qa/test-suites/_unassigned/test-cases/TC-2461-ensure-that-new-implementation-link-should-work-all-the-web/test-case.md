@@ -22,16 +22,16 @@ requirements:
       clear the cache in any of the web browsers; PWA-Home screen
   - id: '358'
     title: Imported Test Cases
-script_status: generation_failed
+script_status: awaiting_review
 script_framework: playwright-python
-script_updated_at: '2026-12-22T11:07:13.973Z'
+script_updated_at: '2026-12-22T11:02:02.265Z'
 last_run:
-  status: failed
+  status: blocked
   environment: development
-  at: '2026-12-22T11:07:13.973Z'
+  at: '2026-12-22T11:02:09.225Z'
   error: >-
-    openai-codex stage plan failed: openai-codex stage plan failed (exit
-    3221225725): codex exited with non-zero status
+    Splitwise Dev's site could not be reached — check its address, and that it
+    is up.
 ---
 ## Description
 

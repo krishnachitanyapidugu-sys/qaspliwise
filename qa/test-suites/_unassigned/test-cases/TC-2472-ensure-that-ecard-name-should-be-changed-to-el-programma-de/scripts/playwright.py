@@ -7,7 +7,7 @@ from playwright.async_api import async_playwright, Playwright, expect
 
 
 TEST_CASE_ID = "TC-2472"
-LOGIN_PATH = "/login"
+# No URL fallback: a run with no environment set must stop, not quietly hit some default site.
 BASE_URL = (os.environ.get("TEST_BASE_URL") or "").rstrip("/")
 
 
@@ -52,22 +52,23 @@ async def run(playwright: Playwright) -> dict:
         log(result, f"PASS: {step}")
 
         step = "Step 1: Open the app"
-        log(result, f"{step}: {BASE_URL}{LOGIN_PATH}")
-        await page.goto(f"{BASE_URL}{LOGIN_PATH}")
+        log(result, f"{step}: {BASE_URL}")
+        await page.goto(BASE_URL)
+        # Wait for the app to hydrate before asserting: the redirect and page content are client-rendered.
         await page.wait_for_load_state("networkidle")
         log(result, f"PASS: {step}")
 
-        step = "Step 2: Verify the sign-in screen"
-        log(result, f"{step}: expecting the source-defined 'Sign in' heading and submit button")
-        await expect(page.get_by_role("heading", name="Sign in")).to_be_visible()
-        await expect(page.get_by_role("button", name="Sign in")).to_be_visible()
+        step = "Step 2: Verify the app redirects to the sign-in page"
+        log(result, f"{step}: expecting /login and the sign-in heading from src/server.js")
+        await expect(page).to_have_url(f"{BASE_URL}/login")
+        await expect(page.get_by_role("heading", name="Sign in", exact=True)).to_be_visible()
         log(result, f"PASS: {step}")
 
-        step = "Step 3: Verify the requested Google Wallet flow"
-        log(result, f"{step}: checking whether invite, OTP, add-to-homescreen, and Google Wallet screens exist")
+        step = "Step 3: Stop because the requested Google Wallet flow is absent"
+        log(result, f"{step}: checking the repo for the requested invite/OTP/homescreen/e-card flow")
         raise AssertionError(
-            "The repository does not implement invite, OTP, add-to-homescreen, or Google Wallet screens; "
-            "it only implements Splitwise sign-in, dashboard, groups, expenses, balances, settle up, activity, and API routes."
+            "Blocked: this repository implements Splitwise login, groups, expenses, balances, and settle-up only; "
+            "the requested Google Wallet invite/OTP/homescreen/e-card flow does not exist in the source code."
         )
 
         result["status"] = "PASS"
@@ -77,6 +78,7 @@ async def run(playwright: Playwright) -> dict:
         log(result, "Execution stopped: the remaining steps depend on this one.")
     except Exception as e:
         if not started:
+            # The test never got going (browser/driver problem) — an execution error, not a test result.
             result["execution_status"] = "ERROR"
         result["error"] = f"{step}: {type(e).__name__}: {e}"
         log(result, f"FAIL: {step}: {type(e).__name__}: {e}")
@@ -97,6 +99,7 @@ async def run(playwright: Playwright) -> dict:
 async def main() -> None:
     async with async_playwright() as playwright:
         result = await run(playwright)
+    # The runner's verdict is the exit code: a FAIL must exit non-zero or it is recorded as PASSED.
     sys.exit(0 if result["status"] == "PASS" else 1)
 
 
