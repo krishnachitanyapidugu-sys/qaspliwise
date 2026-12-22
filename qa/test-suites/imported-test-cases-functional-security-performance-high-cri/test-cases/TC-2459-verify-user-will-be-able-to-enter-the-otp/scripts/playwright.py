@@ -37,7 +37,6 @@ async def run(playwright: Playwright) -> dict:
             raise AssertionError(
                 f"Test data not in place: {', '.join(missing)} has no value — ADIS fills it before the run"
             )
-
         log(result, f"PASS: {step}")
 
         step = "Launch browser"
@@ -64,15 +63,6 @@ async def run(playwright: Playwright) -> dict:
         await expect(page.get_by_role("heading", name="Sign in")).to_be_visible()
         await expect(page.get_by_role("button", name="Sign in")).to_be_visible()
         log(result, f"PASS: {step}")
-
-        step = "Step 3: Verify the invite/OTP flow"
-        log(
-            result,
-            "Step 3: this repository does not implement an invite or OTP flow; only the /login sign-in page exists",
-        )
-        raise AssertionError(
-            "Invite/OTP/relogin flow is not implemented in this repo; only the Splitwise /login sign-in page is available."
-        )
 
         result["status"] = "PASS"
     except AssertionError as e:

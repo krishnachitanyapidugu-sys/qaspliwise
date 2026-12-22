@@ -22,8 +22,8 @@ script_status: draft
 script_framework: playwright-python
 script_updated_at: '2026-12-22T12:25:36.949Z'
 last_run:
-  status: not_run
-  environment: null
+  status: failed
+  environment: development
   at: null
   error: null
 ---
