@@ -21,6 +21,16 @@ requirements:
       changes
   - id: '358'
     title: Imported Test Cases
+script_status: draft
+script_framework: playwright-python
+script_updated_at: '2026-12-22T11:13:50.662Z'
+last_run:
+  status: failed
+  environment: development
+  at: null
+  error: >-
+    The script did not pass against the app (an assertion, selector or step in
+    the script).
 ---
 ## Description
 

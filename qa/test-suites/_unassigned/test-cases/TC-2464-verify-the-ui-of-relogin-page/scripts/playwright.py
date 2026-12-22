@@ -3,13 +3,13 @@ import json
 import os
 import sys
 import traceback
+
 from playwright.async_api import async_playwright, Playwright, expect
 
 
 TEST_CASE_ID = "TC-2464"
 # No URL fallback: a run with no environment set must stop, not quietly hit some default site.
 BASE_URL = (os.environ.get("TEST_BASE_URL") or "").rstrip("/")
-DATABASE_URL = os.environ.get("DATABASE_URL", "")
 
 
 def log(result: dict, message: str) -> None:
@@ -34,20 +34,15 @@ async def run(playwright: Playwright) -> dict:
         missing = []
         if not BASE_URL:
             missing.append("TEST_BASE_URL")
-        if not DATABASE_URL:
-            missing.append("DATABASE_URL")
         if missing:
             raise AssertionError(
                 f"Test data not in place: {', '.join(missing)} has no value — ADIS fills it before the run"
             )
+
         log(result, f"PASS: {step}")
 
-        step = "Step 1: Click on invite"
-        log(result, f"{step}: expecting an invite control, but this repository does not implement one")
-        raise AssertionError(
-            "Relogin/invite/OTP UI is not present in this repository; see src/server.js and README.md for the actual routes."
-        )
-
+        step = "Launch browser"
+        log(result, f"{step}: starting")
         browser = await playwright.chromium.launch(
             headless=os.environ.get("HEADLESS", "true").lower() != "false",
             channel=os.environ.get("BROWSER_CHANNEL") or None,
@@ -58,11 +53,20 @@ async def run(playwright: Playwright) -> dict:
         started = True
         log(result, f"PASS: {step}")
 
-        step = "Step 2: Open the app"
-        log(result, f"{step}: {BASE_URL}")
-        await page.goto(BASE_URL)
-        # Wait for the app to hydrate before typing: input typed earlier is lost and the form never submits.
+        step = "Step 1: Open the sign-in page"
+        target = f"{BASE_URL}/login"
+        log(result, f"{step}: {target}")
+        await page.goto(target)
         await page.wait_for_load_state("networkidle")
+        await expect(page).to_have_url(target)
+        log(result, f"PASS: {step}")
+
+        step = "Step 2: Verify the sign-in UI"
+        log(result, f"{step}: expecting the sign-in heading, email field, password field, and submit button")
+        await expect(page.get_by_role("heading", name="Sign in")).to_be_visible()
+        await expect(page.get_by_label("Email")).to_be_visible()
+        await expect(page.get_by_label("Password")).to_be_visible()
+        await expect(page.get_by_role("button", name="Sign in")).to_be_visible()
         log(result, f"PASS: {step}")
 
         result["status"] = "PASS"

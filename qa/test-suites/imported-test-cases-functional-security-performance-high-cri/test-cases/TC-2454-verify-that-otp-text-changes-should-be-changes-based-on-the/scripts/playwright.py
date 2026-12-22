@@ -8,7 +8,7 @@ from playwright.async_api import async_playwright, Playwright, expect
 
 TEST_CASE_ID = "TC-2454"
 # No URL fallback: a run with no environment set must stop, not quietly hit some default site.
-BASE_URL = (os.environ.get("TEST_BASE_URL") or "").rstrip("/")
+BASE_URL = (os.environ.get("TEST_BASE_URL") or os.environ.get("qa_site_url") or "").rstrip("/")
 
 
 def log(result: dict, message: str) -> None:
@@ -52,11 +52,13 @@ async def run(playwright: Playwright) -> dict:
         log(result, f"PASS: {step}")
 
         step = "Step 1: Click on inviation link"
-        log(result, f"{step}: opening {BASE_URL}")
+        log(result, "Opening the app shell to confirm this repository only exposes Splitwise pages")
         await page.goto(BASE_URL)
         await page.wait_for_load_state("networkidle")
+        await expect(page.get_by_role("heading", name="Sign in")).to_be_visible()
         raise AssertionError(
-            "This repository does not implement an invitation-link or OTP screen; only Splitwise routes are present"
+            "Repository mismatch: this codebase only implements Splitwise login, groups, expenses, balances, "
+            "settle up, activity, and API pages; it has no invitation link or OTP text transformation flow"
         )
 
         result["status"] = "PASS"
@@ -66,7 +68,7 @@ async def run(playwright: Playwright) -> dict:
         log(result, "Execution stopped: the remaining steps depend on this one.")
     except Exception as e:
         if not started:
-            # The test never got going (browser/driver problem) — an execution error, not a test result.
+            # The test never got going (browser/driver problem) - an execution error, not a test result.
             result["execution_status"] = "ERROR"
         result["error"] = f"{step}: {type(e).__name__}: {e}"
         log(result, f"FAIL: {step}: {type(e).__name__}: {e}")

@@ -18,16 +18,16 @@ requirements:
     title: 'Imported Req: Wrong OTP text update'
   - id: '358'
     title: Imported Test Cases
-script_status: generation_failed
+script_status: awaiting_review
 script_framework: playwright-python
-script_updated_at: '2026-12-22T10:59:48.063Z'
+script_updated_at: '2026-12-22T11:13:27.746Z'
 last_run:
   status: failed
   environment: development
-  at: '2026-12-22T10:59:48.063Z'
+  at: '2026-12-22T11:13:34.955Z'
   error: >-
-    openai-codex stage plan failed: openai-codex stage plan failed (exit
-    3221226505): memory allocation of 4194304 bytes failed
+    The script did not pass against the app (an assertion, selector or step in
+    the script).
 ---
 ## Description
 

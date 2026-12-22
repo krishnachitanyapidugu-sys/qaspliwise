@@ -3,13 +3,13 @@ import json
 import os
 import sys
 import traceback
-
 from playwright.async_api import async_playwright, Playwright, expect
 
 
 TEST_CASE_ID = "TC-2439"
-BASE_URL = (os.environ.get("TEST_BASE_URL") or os.environ.get("qa_site_url") or "").rstrip("/")
+BASE_URL = (os.environ.get("TEST_BASE_URL") or "").rstrip("/")
 LOGIN_PATH = "/login"
+SIGN_IN_HEADING = "Sign in"
 
 
 def log(result: dict, message: str) -> None:
@@ -31,8 +31,13 @@ async def run(playwright: Playwright) -> dict:
     step = "Precondition: test data and parameters"
     try:
         log(result, f"{step}: starting")
+        missing = []
         if not BASE_URL:
-            raise AssertionError("Test data not in place: TEST_BASE_URL has no value — ADIS fills it before the run")
+            missing.append("TEST_BASE_URL")
+        if missing:
+            raise AssertionError(
+                f"Test data not in place: {', '.join(missing)} has no value — ADIS fills it before the run"
+            )
         log(result, f"PASS: {step}")
 
         step = "Launch browser"
@@ -47,24 +52,15 @@ async def run(playwright: Playwright) -> dict:
         started = True
         log(result, f"PASS: {step}")
 
-        step = "Step 1: Open the app"
-        log(result, f"{step}: {BASE_URL}")
-        await page.goto(BASE_URL)
+        step = "Step 1: Enter wrong OTP"
+        log(result, f"{step}: opening the implemented login route because this repo does not contain an OTP screen")
+        await page.goto(f"{BASE_URL}{LOGIN_PATH}")
         await page.wait_for_load_state("networkidle")
-        await expect(page).to_have_url(f"{BASE_URL}{LOGIN_PATH}")
-        log(result, f"PASS: {step}")
-
-        step = "Step 2: Verify the available auth screen"
-        log(result, f"{step}: expecting the Splitwise sign-in form with Email, Password, and Sign in")
-        await expect(page.get_by_role("heading", name="Sign in")).to_be_visible()
-        await expect(page.get_by_label("Email")).to_be_visible()
-        await expect(page.get_by_label("Password")).to_be_visible()
-        await expect(page.get_by_role("button", name="Sign in")).to_be_visible()
-        log(result, f"PASS: {step}")
-
-        step = "Step 3: Confirm the requested OTP flow exists"
-        log(result, f"{step}: the repository only exposes /login, not an OTP screen")
-        raise AssertionError("OTP validation flow is not implemented in this repository; available auth page is /login")
+        await expect(page.get_by_role("heading", name=SIGN_IN_HEADING, exact=True)).to_be_visible()
+        raise AssertionError(
+            "Blocked: the source only implements /login with email/password sign in, and there is no OTP screen "
+            "or Singapore market validation flow in this repository."
+        )
 
         result["status"] = "PASS"
     except AssertionError as e:

@@ -1,4 +1,4 @@
-setups: []
-requires:
-  - TEST_BASE_URL
-  - DATABASE_URL
+rows: []
+actors: []
+params: []
+specVersion: 1

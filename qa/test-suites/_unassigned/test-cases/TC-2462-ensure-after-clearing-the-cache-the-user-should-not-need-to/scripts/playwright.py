@@ -3,11 +3,12 @@ import json
 import os
 import sys
 import traceback
+
 from playwright.async_api import async_playwright, Playwright, expect
 
 
 TEST_CASE_ID = "TC-2462"
-BASE_URL = (os.environ.get("TEST_BASE_URL") or "").rstrip("/")
+BASE_URL = (os.environ.get("TEST_BASE_URL") or os.environ.get("qa_site_url") or "").rstrip("/")
 
 
 def log(result: dict, message: str) -> None:
@@ -34,7 +35,7 @@ async def run(playwright: Playwright) -> dict:
             missing.append("TEST_BASE_URL")
         if missing:
             raise AssertionError(
-                f"Test data not in place: {', '.join(missing)} has no value — ADIS fills it before the run"
+                f"Test data not in place: {', '.join(missing)} has no value - ADIS fills it before the run"
             )
         log(result, f"PASS: {step}")
 
@@ -50,18 +51,13 @@ async def run(playwright: Playwright) -> dict:
         started = True
         log(result, f"PASS: {step}")
 
-        step = "Step 1: Open the app"
-        log(result, f"{step}: {BASE_URL}")
+        step = "Step 1: Just check the PWA blank went issue"
+        log(result, f"{step}: opening the app at {BASE_URL}")
         await page.goto(BASE_URL)
         await page.wait_for_load_state("networkidle")
-        log(result, f"PASS: {step}")
-
-        step = "Step 2: Verify the signed-out login page"
-        log(result, f"{step}: expecting the root app to redirect to /login and render the sign-in form")
-        await expect(page).to_have_url(f"{BASE_URL}/login")
-        await expect(page.get_by_role("heading", name="Sign in", exact=True)).to_be_visible()
-        await expect(page.get_by_role("button", name="Sign in", exact=True)).to_be_visible()
-        log(result, f"PASS: {step}")
+        raise AssertionError(
+            "Blocked: no grounded PWA blank-card or cache-refresh behavior exists in this repository"
+        )
 
         result["status"] = "PASS"
     except AssertionError as e:
