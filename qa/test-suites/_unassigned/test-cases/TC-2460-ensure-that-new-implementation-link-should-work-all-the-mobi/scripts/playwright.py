@@ -7,9 +7,6 @@ from playwright.async_api import async_playwright, Playwright, expect
 
 
 TEST_CASE_ID = "TC-2460"
-HOME_PATH = "/"
-APP_BRAND = "Splitwise"
-# No URL fallback: a run with no environment set must stop, not quietly hit some default site.
 BASE_URL = (os.environ.get("TEST_BASE_URL") or "").rstrip("/")
 
 
@@ -54,18 +51,15 @@ async def run(playwright: Playwright) -> dict:
         log(result, f"PASS: {step}")
 
         step = "Step 1: Open the app"
-        log(result, f"{step}: {BASE_URL}{HOME_PATH}")
-        await page.goto(f"{BASE_URL}{HOME_PATH}")
-        # Wait for hydration before checking the shell; client-rendered pages can briefly miss the final DOM.
+        log(result, f"{step}: {BASE_URL}/")
+        await page.goto(BASE_URL)
+        # Wait for the server-rendered page to settle before asserting the shared header.
         await page.wait_for_load_state("networkidle")
-        await expect(page.get_by_role("link", name=APP_BRAND)).to_be_visible()
+        await expect(page.get_by_role("link", name="Splitwise")).to_be_visible()
         log(result, f"PASS: {step}")
 
         step = "Step 2: Record the blocker"
-        log(
-            result,
-            "Requested mobile/Android implementation-link flow is not present in this Splitwise repo."
-        )
+        log(result, "Requested mobile/Android implementation-link flow is not present in this Splitwise repo.")
         raise AssertionError("Requested mobile/Android implementation-link flow is not implemented in this repository.")
 
         result["status"] = "PASS"
