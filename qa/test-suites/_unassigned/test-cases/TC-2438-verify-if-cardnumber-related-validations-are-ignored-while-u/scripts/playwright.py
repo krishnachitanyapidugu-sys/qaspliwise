@@ -9,7 +9,6 @@ from playwright.async_api import async_playwright, Playwright, expect
 TEST_CASE_ID = "TC-2438"
 # No URL fallback: a run with no environment set must stop, not quietly hit some default site.
 BASE_URL = (os.environ.get("TEST_BASE_URL") or "").rstrip("/")
-LOGIN_PATH = "/login"
 
 
 def log(result: dict, message: str) -> None:
@@ -30,7 +29,7 @@ async def run(playwright: Playwright) -> dict:
     started = False
     step = "Precondition: test data and parameters"
     try:
-        log(result, f"{step}: starting")
+        log(result, f"{step}: verifying TEST_BASE_URL is set")
         missing = []
         if not BASE_URL:
             missing.append("TEST_BASE_URL")
@@ -38,10 +37,11 @@ async def run(playwright: Playwright) -> dict:
             raise AssertionError(
                 f"Test data not in place: {', '.join(missing)} has no value — ADIS fills it before the run"
             )
-        log(result, f"PASS: {step}")
 
-        step = "Launch browser"
-        log(result, f"{step}: starting")
+        raise AssertionError(
+            "Requested campaign upload/CardNumber flow is not implemented in this repository"
+        )
+
         browser = await playwright.chromium.launch(
             headless=os.environ.get("HEADLESS", "true").lower() != "false",
             channel=os.environ.get("BROWSER_CHANNEL") or None,
@@ -52,22 +52,17 @@ async def run(playwright: Playwright) -> dict:
         started = True
         log(result, f"PASS: {step}")
 
-        step = "Step 1: login into cmt"
-        log(result, f"{step}: opening the app root at {BASE_URL} and following the redirect to sign-in")
+        step = "Step 1: Open the app"
+        log(result, f"{step}: {BASE_URL}")
         await page.goto(BASE_URL)
+        # Wait for the app to hydrate before typing: input typed earlier is lost and the form never submits.
         await page.wait_for_load_state("networkidle")
-        await expect(page).to_have_url(f"{BASE_URL}{LOGIN_PATH}")
-        await expect(page.get_by_role("heading", name="Sign in", exact=True)).to_be_visible()
-        await expect(page.get_by_label("Email")).to_be_visible()
-        await expect(page.get_by_label("Password")).to_be_visible()
-        await expect(page.get_by_role("button", name="Sign in", exact=True)).to_be_visible()
         log(result, f"PASS: {step}")
 
-        step = "Step 2: click on upload campaign"
-        log(result, f"{step}: no campaign upload route, file input, or CardNumber validation exists in this repository")
-        raise AssertionError(
-            "No campaign upload route, file input, or CardNumber validation exists in this repository."
-        )
+        step = "Step 2: Verify the welcome heading"
+        log(result, f"{step}: expecting 'Welcome' to be visible")
+        await expect(page.get_by_text("Welcome", exact=True)).to_be_visible()
+        log(result, f"PASS: {step}")
 
         result["status"] = "PASS"
     except AssertionError as e:

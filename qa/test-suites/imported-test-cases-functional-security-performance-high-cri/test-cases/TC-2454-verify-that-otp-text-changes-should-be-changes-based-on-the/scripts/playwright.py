@@ -30,9 +30,17 @@ async def run(playwright: Playwright) -> dict:
     step = "Precondition: test data and parameters"
     try:
         log(result, f"{step}: starting")
+        missing = []
         if not BASE_URL:
-            raise AssertionError("Test data not in place: TEST_BASE_URL has no value — ADIS fills it before the run")
+            missing.append("TEST_BASE_URL")
+        if missing:
+            raise AssertionError(
+                f"Test data not in place: {', '.join(missing)} has no value — ADIS fills it before the run"
+            )
+        log(result, f"PASS: {step}")
 
+        step = "Launch browser"
+        log(result, f"{step}: starting")
         browser = await playwright.chromium.launch(
             headless=os.environ.get("HEADLESS", "true").lower() != "false",
             channel=os.environ.get("BROWSER_CHANNEL") or None,
@@ -44,17 +52,14 @@ async def run(playwright: Playwright) -> dict:
         log(result, f"PASS: {step}")
 
         step = "Step 1: Click on inviation link"
-        log(result, f"{step}: opening {BASE_URL} and following the app's auth redirect to /login")
+        log(result, f"{step}: opening {BASE_URL}")
         await page.goto(BASE_URL)
         await page.wait_for_load_state("networkidle")
-        await expect(page).to_have_url(f"{BASE_URL}/login")
-        await expect(page.get_by_role("heading", name="Sign in", exact=True)).to_be_visible()
-        await expect(page.get_by_role("button", name="Sign in", exact=True)).to_be_visible()
-        log(result, f"PASS: {step}")
+        raise AssertionError(
+            "This repository does not implement an invitation-link or OTP screen; only Splitwise routes are present"
+        )
 
-        step = "Step 2: Enter OTP"
-        log(result, "The repo only implements email/password sign-in at /login; there is no invitation or OTP screen to exercise.")
-        raise AssertionError("OTP invitation flow is not implemented in this repository")
+        result["status"] = "PASS"
     except AssertionError as e:
         result["error"] = f"{step}: {e}"
         log(result, f"FAIL: {step}: {e}")
