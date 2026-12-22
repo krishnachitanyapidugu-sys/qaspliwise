@@ -13,7 +13,7 @@ values:
   API_BASE_URL: ''
   DATABASE_URL: '***'
   TEST_API_TOKEN: '***'
-  TEST_BASE_URL: http://localhost:5173
+  TEST_BASE_URL: http://localhost:3000
   TEST_EXPENSE_DESCRIPTION: adis-tc2418r29-Beach dinner
   TEST_FRIEND_EMAIL: bob@splitwise.test
   TEST_GROUP_NAME: adis-tc2861r43-Unequal Split Shortfall Group
