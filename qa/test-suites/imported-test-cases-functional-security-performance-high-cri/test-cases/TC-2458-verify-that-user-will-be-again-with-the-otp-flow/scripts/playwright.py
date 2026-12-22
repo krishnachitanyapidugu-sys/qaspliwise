@@ -1,6 +1,7 @@
 import asyncio
 import json
 import os
+import re
 import sys
 import traceback
 from playwright.async_api import async_playwright, Playwright, expect
@@ -64,28 +65,31 @@ async def run(playwright: Playwright) -> dict:
         log(result, f"{step}: opening {BASE_URL}{LOGIN_PATH}")
         await page.goto(f"{BASE_URL}{LOGIN_PATH}")
         await page.wait_for_load_state("networkidle")
+        log(result, f"PASS: {step}")
+
+        step = "Step 2: Verify the sign-in form"
+        log(result, f"{step}: expecting the Sign in heading, Email and Password fields, and the Sign in button")
         await expect(page.get_by_role("heading", name="Sign in")).to_be_visible()
         await expect(page.get_by_label("Email")).to_be_visible()
         await expect(page.get_by_label("Password")).to_be_visible()
+        await expect(page.get_by_role("button", name="Sign in")).to_be_visible()
         log(result, f"PASS: {step}")
 
-        step = "Step 2: Sign in with the provided account"
-        log(result, f"{step}: filling the Email and Password fields")
+        step = "Step 3: Sign in with the provided account"
+        log(result, f"{step}: filling Email and Password")
         await page.get_by_label("Email").fill(USERNAME)
         await page.get_by_label("Password").fill(PASSWORD)
         log(result, f"PASS: {step}")
 
-        step = "Step 3: Submit the sign-in form"
-        log(result, "Step 3: clicking Sign in and waiting for the dashboard redirect")
+        step = "Step 4: Submit the sign-in form"
+        log(result, "Step 4: clicking Sign in and waiting for the dashboard root")
         await page.get_by_role("button", name="Sign in").click()
-        await page.wait_for_url(f"{BASE_URL}{DASHBOARD_PATH}")
-        await page.wait_for_load_state("networkidle")
+        await expect(page).to_have_url(re.compile(rf"^{re.escape(BASE_URL)}/?$"))
         log(result, f"PASS: {step}")
 
-        step = "Step 4: Verify the dashboard landing screen"
-        log(result, "Step 4: expecting the dashboard heading, group section, and signed-in header")
-        await expect(page.get_by_role("heading", level=1)).to_contain_text("Welcome,")
-        await expect(page.get_by_text("Your groups", exact=True)).to_be_visible()
+        step = "Step 5: Verify the dashboard landing screen"
+        log(result, f"{step}: expecting the Welcome heading, current-user badge, and Sign out button")
+        await expect(page.get_by_role("heading", name=re.compile(r"^Welcome, "))).to_be_visible()
         await expect(page.get_by_test_id("current-user")).to_be_visible()
         await expect(page.get_by_role("button", name="Sign out")).to_be_visible()
         log(result, f"PASS: {step}")

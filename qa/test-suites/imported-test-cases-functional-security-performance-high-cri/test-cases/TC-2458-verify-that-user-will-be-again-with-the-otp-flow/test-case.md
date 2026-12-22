@@ -22,13 +22,13 @@ requirements:
       clear the cache in any of the web browsers; PWA-Home screen
   - id: '358'
     title: Imported Test Cases
-script_status: draft
+script_status: awaiting_review
 script_framework: playwright-python
-script_updated_at: '2026-12-22T12:22:54.318Z'
+script_updated_at: '2026-12-22T12:26:17.900Z'
 last_run:
-  status: failed
+  status: passed
   environment: development
-  at: null
+  at: '2026-12-22T12:26:25.961Z'
   error: null
 ---
 ## Description
