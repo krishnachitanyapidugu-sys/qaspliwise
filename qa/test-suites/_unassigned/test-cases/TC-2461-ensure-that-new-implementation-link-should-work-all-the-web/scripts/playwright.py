@@ -1,15 +1,13 @@
 import asyncio
 import json
 import os
-import re
 import sys
 import traceback
 from playwright.async_api import async_playwright, Playwright, expect
 
 
 TEST_CASE_ID = "TC-2461"
-# No URL fallback: a run with no environment set must stop, not quietly hit some default site.
-BASE_URL = (os.environ.get("TEST_BASE_URL") or "").rstrip("/")
+BASE_URL = (os.environ.get("TEST_BASE_URL") or os.environ.get("qa_site_url") or "").rstrip("/")
 
 
 def log(result: dict, message: str) -> None:
@@ -46,28 +44,22 @@ async def run(playwright: Playwright) -> dict:
             headless=os.environ.get("HEADLESS", "true").lower() != "false",
             channel=os.environ.get("BROWSER_CHANNEL") or None,
             slow_mo=int(os.environ.get("SLOW_MO") or 0),
-            args=["--no-sandbox", "--disable-dev-shm-usage", "--disable-gpu"],
         )
         context = await browser.new_context()
         page = await context.new_page()
         started = True
         log(result, f"PASS: {step}")
 
-        step = "Step 1: Open the app"
-        log(result, f"{step}: {BASE_URL}")
+        step = "Step 1: Open the app root"
+        log(result, f"{step}: navigating to {BASE_URL}")
         await page.goto(BASE_URL)
-        # Wait for the app to hydrate before checking the redirect and page content.
         await page.wait_for_load_state("networkidle")
         log(result, f"PASS: {step}")
 
-        step = "Step 2: Verify the app redirects to the sign-in page"
-        log(result, "Step 2: expecting the anonymous root route to end on /login")
-        await expect(page).to_have_url(re.compile(r".*/login$"))
-        log(result, f"PASS: {step}")
-
-        step = "Step 3: Verify the sign-in form renders"
-        log(result, "Step 3: expecting the Sign in heading, Email field, Password field, and Sign in button")
-        await expect(page.get_by_role("heading", name="Sign in")).to_be_visible()
+        step = "Step 2: Verify the relogin page loads"
+        log(result, "Step 2: expecting the app to redirect to /login and render the sign-in form")
+        await expect(page).to_have_url(f"{BASE_URL}/login")
+        await expect(page.get_by_role("heading", name="Sign in", level=1)).to_be_visible()
         await expect(page.get_by_label("Email")).to_be_visible()
         await expect(page.get_by_label("Password")).to_be_visible()
         await expect(page.get_by_role("button", name="Sign in")).to_be_visible()
@@ -80,7 +72,6 @@ async def run(playwright: Playwright) -> dict:
         log(result, "Execution stopped: the remaining steps depend on this one.")
     except Exception as e:
         if not started:
-            # The test never got going (browser/driver problem) — an execution error, not a test result.
             result["execution_status"] = "ERROR"
         result["error"] = f"{step}: {type(e).__name__}: {e}"
         log(result, f"FAIL: {step}: {type(e).__name__}: {e}")
@@ -101,7 +92,6 @@ async def run(playwright: Playwright) -> dict:
 async def main() -> None:
     async with async_playwright() as playwright:
         result = await run(playwright)
-    # The runner's verdict is the exit code: a FAIL must exit non-zero or it is recorded as PASSED.
     sys.exit(0 if result["status"] == "PASS" else 1)
 
 

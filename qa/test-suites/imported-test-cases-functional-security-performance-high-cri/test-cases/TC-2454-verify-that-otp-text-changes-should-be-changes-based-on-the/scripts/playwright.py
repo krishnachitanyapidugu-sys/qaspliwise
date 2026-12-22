@@ -8,7 +8,7 @@ from playwright.async_api import async_playwright, Playwright, expect
 
 TEST_CASE_ID = "TC-2454"
 # No URL fallback: a run with no environment set must stop, not quietly hit some default site.
-BASE_URL = (os.environ.get("TEST_BASE_URL") or os.environ.get("qa_site_url") or "").rstrip("/")
+BASE_URL = (os.environ.get("TEST_BASE_URL") or "").rstrip("/")
 
 
 def log(result: dict, message: str) -> None:
@@ -37,10 +37,7 @@ async def run(playwright: Playwright) -> dict:
             raise AssertionError(
                 f"Test data not in place: {', '.join(missing)} has no value — ADIS fills it before the run"
             )
-        log(result, f"PASS: {step}")
 
-        step = "Launch browser"
-        log(result, f"{step}: starting")
         browser = await playwright.chromium.launch(
             headless=os.environ.get("HEADLESS", "true").lower() != "false",
             channel=os.environ.get("BROWSER_CHANNEL") or None,
@@ -51,14 +48,21 @@ async def run(playwright: Playwright) -> dict:
         started = True
         log(result, f"PASS: {step}")
 
-        step = "Step 1: Click on inviation link"
-        log(result, "Opening the app shell to confirm this repository only exposes Splitwise pages")
+        step = "Step 1: Open the app"
+        log(result, f"{step}: {BASE_URL}")
         await page.goto(BASE_URL)
+        # Wait for hydration before reading the page so the login shell is stable.
         await page.wait_for_load_state("networkidle")
         await expect(page.get_by_role("heading", name="Sign in")).to_be_visible()
+        log(result, f"PASS: {step}")
+
+        step = "Step 2: Verify the requested OTP flow"
+        log(
+            result,
+            "Step 2: checking the repository for the invitation-link / OTP screen described by the case",
+        )
         raise AssertionError(
-            "Repository mismatch: this codebase only implements Splitwise login, groups, expenses, balances, "
-            "settle up, activity, and API pages; it has no invitation link or OTP text transformation flow"
+            "No OTP or invitation-link flow exists in this Splitwise repository; only /login, /, /groups/*, /activity, /api/groups/:id/balances, and /dev/mailbox are implemented"
         )
 
         result["status"] = "PASS"
@@ -68,7 +72,7 @@ async def run(playwright: Playwright) -> dict:
         log(result, "Execution stopped: the remaining steps depend on this one.")
     except Exception as e:
         if not started:
-            # The test never got going (browser/driver problem) - an execution error, not a test result.
+            # The test never got going (browser/driver problem) — an execution error, not a test result.
             result["execution_status"] = "ERROR"
         result["error"] = f"{step}: {type(e).__name__}: {e}"
         log(result, f"FAIL: {step}: {type(e).__name__}: {e}")

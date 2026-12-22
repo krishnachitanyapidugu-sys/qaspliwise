@@ -24,11 +24,11 @@ requirements:
     title: Imported Test Cases
 script_status: awaiting_review
 script_framework: playwright-python
-script_updated_at: '2026-12-22T11:02:02.265Z'
+script_updated_at: '2026-12-22T12:23:07.389Z'
 last_run:
   status: blocked
   environment: development
-  at: '2026-12-22T11:02:09.225Z'
+  at: '2026-12-22T12:23:37.158Z'
   error: >-
     Splitwise Dev's site could not be reached — check its address, and that it
     is up.

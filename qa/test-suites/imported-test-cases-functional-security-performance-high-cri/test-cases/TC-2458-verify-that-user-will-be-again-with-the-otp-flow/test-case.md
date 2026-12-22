@@ -22,14 +22,16 @@ requirements:
       clear the cache in any of the web browsers; PWA-Home screen
   - id: '358'
     title: Imported Test Cases
-script_status: awaiting_review
+script_status: draft
 script_framework: playwright-python
-script_updated_at: '2026-12-22T11:11:18.315Z'
+script_updated_at: '2026-12-22T12:22:54.318Z'
 last_run:
-  status: not_run
-  environment: null
+  status: failed
+  environment: development
   at: null
-  error: null
+  error: >-
+    The script did not pass against the app (an assertion, selector or step in
+    the script).
 ---
 ## Description
 

@@ -3,13 +3,12 @@ import json
 import os
 import sys
 import traceback
-from playwright.async_api import async_playwright, Playwright, expect
+
+from playwright.async_api import Playwright, async_playwright, expect
 
 
 TEST_CASE_ID = "TC-2439"
 BASE_URL = (os.environ.get("TEST_BASE_URL") or "").rstrip("/")
-LOGIN_PATH = "/login"
-SIGN_IN_HEADING = "Sign in"
 
 
 def log(result: dict, message: str) -> None:
@@ -38,10 +37,7 @@ async def run(playwright: Playwright) -> dict:
             raise AssertionError(
                 f"Test data not in place: {', '.join(missing)} has no value — ADIS fills it before the run"
             )
-        log(result, f"PASS: {step}")
 
-        step = "Launch browser"
-        log(result, f"{step}: starting")
         browser = await playwright.chromium.launch(
             headless=os.environ.get("HEADLESS", "true").lower() != "false",
             channel=os.environ.get("BROWSER_CHANNEL") or None,
@@ -53,13 +49,13 @@ async def run(playwright: Playwright) -> dict:
         log(result, f"PASS: {step}")
 
         step = "Step 1: Enter wrong OTP"
-        log(result, f"{step}: opening the implemented login route because this repo does not contain an OTP screen")
-        await page.goto(f"{BASE_URL}{LOGIN_PATH}")
+        log(result, f"{step}: opening the real auth page and checking the nearest grounded screen")
+        await page.goto(f"{BASE_URL}/login")
         await page.wait_for_load_state("networkidle")
-        await expect(page.get_by_role("heading", name=SIGN_IN_HEADING, exact=True)).to_be_visible()
+        await expect(page.get_by_role("heading", name="Sign in")).to_be_visible()
+        await expect(page.get_by_role("button", name="Sign in")).to_be_visible()
         raise AssertionError(
-            "Blocked: the source only implements /login with email/password sign in, and there is no OTP screen "
-            "or Singapore market validation flow in this repository."
+            "Requested OTP screen is not present in this repository; only the email/password sign-in page at /login exists."
         )
 
         result["status"] = "PASS"
