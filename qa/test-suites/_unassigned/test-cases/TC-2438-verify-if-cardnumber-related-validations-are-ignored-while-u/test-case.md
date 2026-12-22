@@ -18,14 +18,16 @@ requirements:
     title: 'Imported Req: MY-Offer Message & Push Notification'
   - id: '358'
     title: Imported Test Cases
-script_status: draft
+script_status: awaiting_review
 script_framework: playwright-python
 script_updated_at: '2026-12-22T12:28:21.504Z'
 last_run:
   status: failed
   environment: development
-  at: null
-  error: null
+  at: '2026-12-22T12:28:26.969Z'
+  error: >-
+    The script did not pass against the app (an assertion, selector or step in
+    the script).
 ---
 ## Description
 
